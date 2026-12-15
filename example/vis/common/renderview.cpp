@@ -72,21 +72,16 @@ void applyRotationGL(const QQuaternion &quaternion)
 }
 } // namespace anonymous
 
-RenderView::RenderView(QWidget *parent, const QGLWidget *shareWidget)
-    : QGLWidget(parent, shareWidget)
+RenderView::RenderView(QWidget *parent)
+    : QOpenGLWidget(parent)
 {
     ctor();
 }
 
-RenderView::RenderView(QGLContext *context, QWidget *parent, const QGLWidget *shareWidget)
-    : QGLWidget(context, parent, shareWidget)
+RenderView::RenderView(const QSurfaceFormat &format, QWidget *parent)
+    : QOpenGLWidget(parent)
 {
-    ctor();
-}
-
-RenderView::RenderView(const QGLFormat &format, QWidget *parent, const QGLWidget *shareWidget)
-    : QGLWidget(format, parent, shareWidget)
-{
+    setFormat(format);
     ctor();
 }
 
@@ -106,7 +101,7 @@ void RenderView::ctor()
 
     // update view timer
     QTimer *t = new QTimer(this);
-    connect(t, SIGNAL(timeout()), this, SLOT(updateGL()));
+    connect(t, SIGNAL(timeout()), this, SLOT(update()));
     t->setSingleShot(false);
     t->start(1000 / 60); // display at most 60 fps
 }
@@ -172,6 +167,7 @@ void RenderView::setTextFont(const QFont& value)
 void RenderView::initializeGL()
 {
     // init extensions
+    glewExperimental = GL_TRUE;
     glewInit();
 
     // init perpixel shader
@@ -180,10 +176,11 @@ void RenderView::initializeGL()
     // Set perspective
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(75.0f, static_cast<GLfloat>(width()) / static_cast<GLfloat>(height()), 0.1f, 1024.0f);
+    gluPerspective(75.0f, static_cast<GLfloat>(width()) / static_cast<GLfloat>(height() > 0 ? height() : 1), 0.1f, 1024.0f);
 
     // Set viewport
-    glViewport(0, 0, static_cast<GLsizei>(width()), static_cast<GLsizei>(height()));
+    const qreal dpr = devicePixelRatioF();
+    glViewport(0, 0, static_cast<GLsizei>(width() * dpr), static_cast<GLsizei>(height() * dpr));
 
     // Set modelview
     glMatrixMode(GL_MODELVIEW);
@@ -245,15 +242,16 @@ void RenderView::initializeGL()
     m_grid->setTextFont(m_textFont);
 }
 
-void RenderView::resizeGL(int, int)
+void RenderView::resizeGL(int w, int h)
 {
     // Set perspective
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(45.0f, static_cast<GLfloat>(width()) / static_cast<GLfloat>(height()), 0.01f, 1024.0f);
+    gluPerspective(45.0f, static_cast<GLfloat>(w) / static_cast<GLfloat>(h > 0 ? h : 1), 0.01f, 1024.0f);
 
     // Set viewport
-    glViewport(0, 0, static_cast<GLsizei>(width()), static_cast<GLsizei>(height()));
+    const qreal dpr = devicePixelRatioF();
+    glViewport(0, 0, static_cast<GLsizei>(w * dpr), static_cast<GLsizei>(h * dpr));
 
     // Set modelview
     glMatrixMode(GL_MODELVIEW);
@@ -288,15 +286,19 @@ void RenderView::paintGL()
     // draw contents
     renderMeshes();
 
-    // Draw panel name
+    // Draw panel name and axis labels
     if (!isViewModeOption(ViewMode::ModelOnly))
     {
-        qglColor(m_textColor);
-        renderText(5, 15, m_caption, m_textFont);
+        QPainter painter(this);
+        m_grid->renderLabels(painter);
 
-        QString percent;
-        percent.asprintf("%.0f%%", m_camera->zoom() * 100);
-        renderText(width() - 45, 15, percent, m_textFont);
+        painter.setPen(m_textColor);
+        painter.setFont(m_textFont);
+        painter.drawText(5, 15, m_caption);
+
+        QString percent = QString::asprintf("%.0f%%", m_camera->zoom() * 100);
+        painter.drawText(width() - 45, 15, percent);
+        painter.end();
     }
 }
 
@@ -628,7 +630,7 @@ void RenderView::removeAllObjects()
     m_lineLists.clear();
 }
 
-TriangleListData::TriangleListData(QGLWidget *gl, TriangleListPtr triangleList, QColor color)
+TriangleListData::TriangleListData(QOpenGLWidget *gl, TriangleListPtr triangleList, QColor color)
     : m_renderObject(gl, triangleList),
       m_color(color)
 {
@@ -699,7 +701,7 @@ QColor TriangleListData::color() const
     return m_color;
 }
 
-LineListData::LineListData(QGLWidget *gl, LineListPtr lineList, QColor color)
+LineListData::LineListData(QOpenGLWidget *gl, LineListPtr lineList, QColor color)
     : m_renderObject(gl, lineList),
       m_color(color)
 {

@@ -59,7 +59,7 @@ class LineListMesh
     : public Mesh
 {
 public:
-    LineListMesh(QGLWidget *gl, LineListPtr lineList);
+    LineListMesh(QOpenGLWidget *gl, LineListPtr lineList);
 
 private:
     LineListPtr m_lineList;

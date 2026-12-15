@@ -48,10 +48,10 @@ MainWindow::MainWindow(QWidget *parent) :
     // setup
     if (true)
     {
-        QGLFormat fmt;
+        QSurfaceFormat fmt;
         fmt.setSamples(4);
-        fmt.setSampleBuffers(true);
-        QGLFormat::setDefaultFormat(fmt);
+        fmt.setDepthBufferSize(24);
+        QSurfaceFormat::setDefaultFormat(fmt);
     }
 
     m_rv = new RenderView();
@@ -641,7 +641,7 @@ void MainWindow::on_actionTakeScreenshot_triggered()
     if (!fileName.endsWith(".png"))
         fileName += ".png";
 
-    QImage img = m_rv->grabFrameBuffer();
+    QImage img = m_rv->grabFramebuffer();
 
     if (!img.save(fileName, 0, 100))
     {

@@ -28,14 +28,18 @@
 #include "mesh.h"
 #include <QColor>
 #include <QFont>
+#include <QPointF>
+
+class QPainter;
 
 class GridMesh
     : public Mesh
 {
 public:
-    GridMesh(QGLWidget *gl);
+    GridMesh(QOpenGLWidget *gl);
 
     virtual void    render();
+    void            renderLabels(QPainter &painter) const;
 
     void            setTextColor(QColor color);
     QColor          textColor() const;
@@ -49,6 +53,8 @@ protected:
 private:
     QColor          m_textColor;
     QFont           m_textFont;
+    QPointF         m_axisLabelPos[3];
+    bool            m_axisLabelVisible[3];
 };
 
 #endif // GRIDMESH_H

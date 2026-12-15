@@ -87,7 +87,7 @@ class TriangleListMesh
     : public Mesh
 {
 public:
-    TriangleListMesh(QGLWidget *gl, TriangleListPtr triangleList);
+    TriangleListMesh(QOpenGLWidget *gl, TriangleListPtr triangleList);
 
     void renderOutlines();
     void renderNormals();
