@@ -22,45 +22,31 @@
  # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  # SOFTWARE.
  ##
-project(cs2)
-cmake_minimum_required(VERSION 2.8.12)
+cmake_minimum_required(VERSION 3.16...4.0)
+project(cs2 LANGUAGES C)
 
 include(CheckCCompilerFlag)
 
 # modules
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 # deps: gmp (system)
 find_package(GMP REQUIRED)
-include_directories(${GMP_INCLUDE_DIR})
 
 # deps: qhull (local)
-set(QHULL_BASE_DIR ${CMAKE_SOURCE_DIR}/deps/qhull)
-include_directories(${QHULL_BASE_DIR}/include)
-
-# compiler flags
-set(COMPILER_FLAGS "-Wall -Wextra -Wno-long-long -Wformat=2")
-
-# standard
-add_definitions(-D_GNU_SOURCE)
+set(QHULL_BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/qhull")
 
 # optimizations
 check_c_compiler_flag(-Ofast COMPILER_SUPPORT_OFAST)
-
 if(COMPILER_SUPPORT_OFAST)
     set(COMPILER_RELEASE_OPTIMIZATION -Ofast)
-else(COMPILER_SUPPORT_OFAST)
+else()
     set(COMPILER_RELEASE_OPTIMIZATION -O3)
-endif(COMPILER_SUPPORT_OFAST)
+endif()
 
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${COMPILER_FLAGS}")
-set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} ${COMPILER_RELEASE_OPTIMIZATION} -fomit-frame-pointer -mtune=native")
-
-# output directory
-set(LIBRARY_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/lib)
-
-# internal
-include_directories(${CMAKE_SOURCE_DIR}/inc)
+# output directories
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/lib")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/lib")
 
 # inc
 set(cs2_HEADERS
@@ -157,30 +143,41 @@ add_library(cs2 SHARED ${cs2_SOURCES})
 add_library(cs2_s STATIC ${cs2_SOURCES})
 
 set_target_properties(cs2 PROPERTIES C_VISIBILITY_PRESET hidden)
-target_link_libraries(cs2 c m)
 
-# deps: gmp (system)
-target_link_libraries(cs2 ${GMP_LIBRARIES})
+foreach(_target IN ITEMS cs2 cs2_s)
+    target_include_directories(${_target}
+        PUBLIC
+            "${CMAKE_CURRENT_SOURCE_DIR}/inc"
+            "${QHULL_BASE_DIR}/include"
+    )
 
-# deps: qhull (local)
-target_link_libraries(cs2 ${QHULL_BASE_DIR}/lib/libqhullstatic_r.a)
+    target_compile_definitions(${_target} PRIVATE _GNU_SOURCE)
 
-if(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-    target_link_libraries(cs2 dl)
-endif(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
+    target_compile_options(${_target}
+        PRIVATE
+            -Wall
+            -Wextra
+            -Wno-long-long
+            -Wformat=2
+            $<$<CONFIG:Release>:${COMPILER_RELEASE_OPTIMIZATION} -fomit-frame-pointer -mtune=native>
+    )
 
-if(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD" OR
-   ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD" OR
-   ${CMAKE_SYSTEM_NAME} MATCHES "NetBSD" OR
-   ${CMAKE_SYSTEM_NAME} MATCHES "DragonFly")
-    # link: backtrace, backtrace_symbols
-    target_link_libraries(cs2 execinfo)
-endif(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD" OR
-      ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD" OR
-      ${CMAKE_SYSTEM_NAME} MATCHES "NetBSD" OR
-      ${CMAKE_SYSTEM_NAME} MATCHES "DragonFly")
+    target_link_libraries(${_target}
+        PUBLIC
+            GMP::GMP
+            "${QHULL_BASE_DIR}/lib/libqhullstatic_r.a"
+            m
+    )
 
-message("CS2 system: ${CMAKE_SYSTEM_NAME}")
-message("CS2 system version: ${CMAKE_SYSTEM_VERSION}")
-message("CS2 compiler: ${CMAKE_C_COMPILER_ID}")
-message("CS2 processor: ${CMAKE_SYSTEM_PROCESSOR}")
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        target_link_libraries(${_target} PUBLIC ${CMAKE_DL_LIBS})
+    elseif(CMAKE_SYSTEM_NAME MATCHES "^(FreeBSD|OpenBSD|NetBSD|DragonFly)$")
+        # link: backtrace, backtrace_symbols
+        target_link_libraries(${_target} PUBLIC execinfo)
+    endif()
+endforeach()
+
+message(STATUS "CS2 system: ${CMAKE_SYSTEM_NAME}")
+message(STATUS "CS2 system version: ${CMAKE_SYSTEM_VERSION}")
+message(STATUS "CS2 compiler: ${CMAKE_C_COMPILER_ID}")
+message(STATUS "CS2 processor: ${CMAKE_SYSTEM_PROCESSOR}")
