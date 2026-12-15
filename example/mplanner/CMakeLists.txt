@@ -7,8 +7,6 @@
 cmake_minimum_required(VERSION 3.16...4.0)
 project(mplanner LANGUAGES C CXX)
 
-include(CheckCXXCompilerFlag)
-
 # modules
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake")
 
@@ -22,12 +20,7 @@ set(CS2_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../test")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../bin")
 
 # optimizations
-check_cxx_compiler_flag(-Ofast COMPILER_SUPPORT_OFAST)
-if(COMPILER_SUPPORT_OFAST)
-    set(COMPILER_RELEASE_OPTIMIZATION -Ofast)
-else()
-    set(COMPILER_RELEASE_OPTIMIZATION -O3)
-endif()
+set(COMPILER_RELEASE_OPTIMIZATION -O3)
 
 set(mplanner_HEADERS
     # test

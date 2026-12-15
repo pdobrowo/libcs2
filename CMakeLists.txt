@@ -25,8 +25,6 @@
 cmake_minimum_required(VERSION 3.16...4.0)
 project(cs2 LANGUAGES C)
 
-include(CheckCCompilerFlag)
-
 # modules
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
@@ -37,12 +35,7 @@ find_package(GMP REQUIRED)
 set(QHULL_BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/qhull")
 
 # optimizations
-check_c_compiler_flag(-Ofast COMPILER_SUPPORT_OFAST)
-if(COMPILER_SUPPORT_OFAST)
-    set(COMPILER_RELEASE_OPTIMIZATION -Ofast)
-else()
-    set(COMPILER_RELEASE_OPTIMIZATION -O3)
-endif()
+set(COMPILER_RELEASE_OPTIMIZATION -O3)
 
 # output directories
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/lib")
