@@ -48,6 +48,16 @@ static int _cs2_almost_equal(double x, double y)
     return _cs2_almost_zero(x - y);
 }
 
+/* clamp parameter to [0, 1] */
+static double _cs2_clamp_unit(double x)
+{
+    if (x < 0.0)
+        return 0.0;
+    if (x > 1.0)
+        return 1.0;
+    return x;
+}
+
 /* clamp small perturbations near zero to a non-negative value */
 static double _cs2_clamp_0(double x)
 {
@@ -745,7 +755,7 @@ static void _cs2_predgparam3f_eval_a_pair_of_points(double *t12, double *t23, do
 static void _cs2_predgparam3f_eval_a_pair_of_separate_ellipsoids(double *t12, double *t23, double *t31, double *t0, const struct cs2_predgparam3f_s *pp, double u, double v, int domain_component)
 {
     double sgn = 0.0;
-    double r = 0.5 * (pp->a + pp->b + pp->c);
+    double r = _cs2_clamp_0(0.5 * (pp->a + pp->b + pp->c));
     double a, b;
     double sa, ca, sb, cb;
 
@@ -825,10 +835,12 @@ static void _cs2_predgparam3f_eval_a_y_barrel(double *t12, double *t23, double *
     h = 2.0 * v - 1.0;
     cs2_sincosf(&sa, &ca, a);
 
-    x = sqrt((pp->b - pp->a + pp->c) / (2.0 * pp->b)) * ca;
-    z = sqrt((pp->b - pp->a + pp->c) / (2.0 * (pp->b - pp->a))) * sa;
+    double denom;
+    x = sqrt(_cs2_clamp_0((pp->b - pp->a + pp->c) / (2.0 * pp->b))) * ca;
+    z = sqrt(_cs2_clamp_0((pp->b - pp->a + pp->c) / (2.0 * (pp->b - pp->a)))) * sa;
     y = h * sqrt(_cs2_clamp_0(1.0 - x * x - z * z));
-    d = sqrt(_cs2_clamp_0((pp->a + pp->b + pp->c) / (2.0 * ((pp->a + pp->b) * x * x + pp->a * y * y + pp->b * z * z))));
+    denom = 2.0 * ((pp->a + pp->b) * x * x + pp->a * y * y + pp->b * z * z);
+    d = denom > 0.0 ? sqrt(_cs2_clamp_0((pp->a + pp->b + pp->c) / denom)) : 0.0;
 
     *t12 = x * d;
     *t23 = y * d;
@@ -860,10 +872,12 @@ static void _cs2_predgparam3f_eval_a_z_barrel(double *t12, double *t23, double *
     h = 2.0 * v - 1.0;
     cs2_sincosf(&sa, &ca, a);
 
-    x = sqrt((pp->a - pp->b + pp->c) / (2.0 * pp->a)) * ca;
-    y = sqrt((pp->a - pp->b + pp->c) / (2.0 * (pp->a - pp->b))) * sa;
+    double denom;
+    x = sqrt(_cs2_clamp_0((pp->a - pp->b + pp->c) / (2.0 * pp->a))) * ca;
+    y = sqrt(_cs2_clamp_0((pp->a - pp->b + pp->c) / (2.0 * (pp->a - pp->b)))) * sa;
     z = h * sqrt(_cs2_clamp_0(1.0 - x * x - y * y));
-    d = sqrt(_cs2_clamp_0((pp->a + pp->b + pp->c) / (2.0 * ((pp->a + pp->b) * x * x + pp->a * y * y + pp->b * z * z))));
+    denom = 2.0 * ((pp->a + pp->b) * x * x + pp->a * y * y + pp->b * z * z);
+    d = denom > 0.0 ? sqrt(_cs2_clamp_0((pp->a + pp->b + pp->c) / denom)) : 0.0;
 
     *t12 = x * d;
     *t23 = y * d;
@@ -924,15 +938,17 @@ static void _cs2_predgparam3f_eval_a_pair_of_separate_yz_caps(double *t12, doubl
     a = u * 2.0 * CS2_PI;
     cs2_sincosf(&sa, &ca, a);
 
-    y = sqrt((pp->a + pp->b - pp->c) / (2.0 * pp->b)) * ca;
-    z = sqrt((pp->a + pp->b - pp->c) / (2.0 * pp->a)) * sa;
+    double denom;
+    y = sqrt(_cs2_clamp_0((pp->a + pp->b - pp->c) / (2.0 * pp->b))) * ca;
+    z = sqrt(_cs2_clamp_0((pp->a + pp->b - pp->c) / (2.0 * pp->a))) * sa;
     x = side * sqrt(_cs2_clamp_0(1.0 - y * y - z * z));
 
     x = x * (1 - v) + side * v;
     y = y * (1 - v);
     z = z * (1 - v);
 
-    d = sqrt(_cs2_clamp_0((pp->a + pp->b + pp->c) / (2.0 * ((pp->a + pp->b) * x * x + pp->a * y * y + pp->b * z * z))));
+    denom = 2.0 * ((pp->a + pp->b) * x * x + pp->a * y * y + pp->b * z * z);
+    d = denom > 0.0 ? sqrt(_cs2_clamp_0((pp->a + pp->b + pp->c) / denom)) : 0.0;
 
     *t12 = x * d;
     *t23 = y * d;
@@ -948,8 +964,8 @@ static void _cs2_predgparam3f_eval_a_xy_zw_torus(double *t12, double *t23, doubl
 
     CS2_ASSERT_MSG(domain_component == 0, "invalid component");
 
-    rp = sqrt((pp->a + pp->c) / (2.0 * pp->a));
-    rm = sqrt((pp->a - pp->c) / (2.0 * pp->a));
+    rp = sqrt(_cs2_clamp_0((pp->a + pp->c) / (2.0 * pp->a)));
+    rm = sqrt(_cs2_clamp_0((pp->a - pp->c) / (2.0 * pp->a)));
 
     cs2_sincosf(&sa, &ca, alpha);
     cs2_sincosf(&sb, &cb, beta);
@@ -1004,8 +1020,8 @@ static void _cs2_predgparam3f_eval_a_xz_yw_torus(double *t12, double *t23, doubl
 
     CS2_ASSERT_MSG(domain_component == 0, "invalid component");
 
-    rp = sqrt((pp->b + pp->c) / (2.0 * pp->b));
-    rm = sqrt((pp->b - pp->c) / (2.0 * pp->b));
+    rp = sqrt(_cs2_clamp_0((pp->b + pp->c) / (2.0 * pp->b)));
+    rm = sqrt(_cs2_clamp_0((pp->b - pp->c) / (2.0 * pp->b)));
 
     cs2_sincosf(&sa, &ca, alpha);
     cs2_sincosf(&sb, &cb, beta);
@@ -1476,8 +1492,11 @@ void cs2_predgparam3f_eval(struct cs2_spin3f_s *s, const struct cs2_predgparam3f
 {
     double t12, t23, t31, t0;
 
-    CS2_ASSERT_MSG(u >= 0.0 && u <= 1.0 && v >= 0.0 && v <= 1.0, "param outside domain");
+    CS2_ASSERT_MSG(u >= -EPS && u <= 1.0 + EPS && v >= -EPS && v <= 1.0 + EPS, "param outside domain");
     CS2_ASSERT_MSG(pgp->t >= 0 && pgp->t < cs2_predgparamtype3f_COUNT, "invalid param type");
+
+    u = _cs2_clamp_unit(u);
+    v = _cs2_clamp_unit(v);
 
     static void (* const eval_tab[cs2_predgparamtype3f_COUNT])(double *, double *, double *, double *, const struct cs2_predgparam3f_s *, double, double, int) = {
         /* common */
