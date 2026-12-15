@@ -25,7 +25,7 @@
 #include "mesh.h"
 #include <GL/gl.h>
 
-Mesh::Mesh(QGLWidget *gl)
+Mesh::Mesh(QOpenGLWidget *gl)
     : m_gl(gl),
       m_list(0)
 {

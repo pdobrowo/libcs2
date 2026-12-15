@@ -23,22 +23,68 @@
  * SOFTWARE.
  */
 #include "gridmesh.h"
-#include <QGLWidget>
+#include <QOpenGLWidget>
+#include <QPainter>
+#include <GL/gl.h>
+#include <GL/glu.h>
 
-GridMesh::GridMesh(QGLWidget *gl)
+GridMesh::GridMesh(QOpenGLWidget *gl)
     : Mesh(gl)
 {
+    for (int i = 0; i < 3; ++i)
+        m_axisLabelVisible[i] = false;
 }
 
 void GridMesh::render()
 {
     Mesh::render();
 
-    // Render axies descriptions
-    m_gl->qglColor(m_textColor);
-    m_gl->renderText(1.0, 0.0, 0.1, QString("X"), m_textFont);
-    m_gl->renderText(0.0, 1.0, 0.1, QString("Y"), m_textFont);
-    m_gl->renderText(0.0, 0.0, 1.1, QString("Z"), m_textFont);
+    GLdouble modelview[16];
+    GLdouble projection[16];
+    GLint viewport[4];
+    glGetDoublev(GL_MODELVIEW_MATRIX, modelview);
+    glGetDoublev(GL_PROJECTION_MATRIX, projection);
+    glGetIntegerv(GL_VIEWPORT, viewport);
+
+    const qreal dpr = m_gl->devicePixelRatioF();
+    const qreal h = m_gl->height();
+
+    struct AxisCoord { double x, y, z; };
+    static const AxisCoord coords[3] = {
+        { 1.0, 0.0, 0.1 },
+        { 0.0, 1.0, 0.1 },
+        { 0.0, 0.0, 1.1 }
+    };
+
+    for (int i = 0; i < 3; ++i)
+    {
+        GLdouble winX = 0.0, winY = 0.0, winZ = 0.0;
+        if (gluProject(coords[i].x, coords[i].y, coords[i].z,
+                       modelview, projection, viewport,
+                       &winX, &winY, &winZ) == GL_TRUE &&
+            winZ >= 0.0 && winZ <= 1.0)
+        {
+            m_axisLabelPos[i] = QPointF(winX / dpr, h - winY / dpr);
+            m_axisLabelVisible[i] = true;
+        }
+        else
+        {
+            m_axisLabelVisible[i] = false;
+        }
+    }
+}
+
+void GridMesh::renderLabels(QPainter &painter) const
+{
+    static const char *labels[3] = { "X", "Y", "Z" };
+    painter.setPen(m_textColor);
+    painter.setFont(m_textFont);
+
+    for (int i = 0; i < 3; ++i)
+    {
+        if (m_axisLabelVisible[i])
+            painter.drawText(m_axisLabelPos[i], QString::fromLatin1(labels[i]));
+    }
 }
 
 void GridMesh::setTextColor(QColor color)

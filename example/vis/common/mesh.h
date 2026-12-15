@@ -28,20 +28,20 @@
 #include <boost/noncopyable.hpp>
 #include <QColor>
 
-class QGLWidget;
+class QOpenGLWidget;
 
 class Mesh
     : private boost::noncopyable
 {
 public:
-    Mesh(QGLWidget *gl);
+    Mesh(QOpenGLWidget *gl);
     virtual ~Mesh();
 
     virtual void render();
     void reset();
 
 protected:
-    QGLWidget *     m_gl;
+    QOpenGLWidget * m_gl;
 
     virtual void drawMesh() = 0;
 

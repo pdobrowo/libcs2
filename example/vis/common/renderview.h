@@ -40,7 +40,8 @@
 #include <QLabel>
 #include <QPicture>
 #include <QImage>
-#include <QGLWidget>
+#include <QOpenGLWidget>
+#include <QSurfaceFormat>
 #include <boost/scoped_ptr.hpp>
 #include <boost/cstdint.hpp>
 #include <map>
@@ -74,7 +75,7 @@ class LineListData
     : public MeshData
 {
 public:
-    LineListData(QGLWidget *gl,
+    LineListData(QOpenGLWidget *gl,
                  LineListPtr lineList,
                  QColor color);
 
@@ -95,7 +96,7 @@ class TriangleListData
     : public MeshData
 {
 public:
-    TriangleListData(QGLWidget *gl,
+    TriangleListData(QOpenGLWidget *gl,
                      TriangleListPtr triangleList,
                      QColor color);
 
@@ -131,7 +132,7 @@ public:
 Q_DECLARE_OPERATORS_FOR_FLAGS(ViewMode::Options)
 
 class RenderView
-    : public QGLWidget
+    : public QOpenGLWidget
 {
     Q_OBJECT
 
@@ -191,9 +192,8 @@ protected:
     virtual void paintGL();
 
 public:
-    explicit RenderView(QWidget* parent = nullptr, const QGLWidget *shareWidget = nullptr);
-    explicit RenderView(QGLContext *context, QWidget *parent = nullptr, const QGLWidget *shareWidget = nullptr);
-    explicit RenderView(const QGLFormat &format, QWidget *parent = nullptr, const QGLWidget *shareWidget = nullptr);
+    explicit RenderView(QWidget *parent = nullptr);
+    explicit RenderView(const QSurfaceFormat &format, QWidget *parent = nullptr);
     virtual ~RenderView();
 
     // properties

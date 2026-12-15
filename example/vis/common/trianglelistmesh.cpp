@@ -29,7 +29,7 @@
 const float NORMAL_VECTOR_LENGTH = 0.1f;
 const float SHARED_NORMAL_VECTOR_LENGTH = 0.12f;
 
-TriangleListMesh::TriangleListMesh(QGLWidget *gl, TriangleListPtr triangleList)
+TriangleListMesh::TriangleListMesh(QOpenGLWidget *gl, TriangleListPtr triangleList)
     : Mesh(gl),
       m_triangleList(triangleList)
 {

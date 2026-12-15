@@ -24,7 +24,7 @@
  */
 #include "renderviewarcballcamera.h"
 #include <QQuaternion>
-#include <QGLWidget>
+#include <GL/gl.h>
 #include <qmath.h>
 #include <cmath>
 

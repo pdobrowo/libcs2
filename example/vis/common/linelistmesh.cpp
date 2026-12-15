@@ -26,7 +26,7 @@
 #include <QVector3D>
 #include <GL/gl.h>
 
-LineListMesh::LineListMesh(QGLWidget *gl, LineListPtr lineList)
+LineListMesh::LineListMesh(QOpenGLWidget *gl, LineListPtr lineList)
     : Mesh(gl),
       m_lineList(lineList)
 {

@@ -23,7 +23,6 @@
  * SOFTWARE.
  */
 #include "renderviewflycamera.h"
-#include <QtOpenGL/QGLWidget>
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <cmath>
