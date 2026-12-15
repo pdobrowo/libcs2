@@ -29,8 +29,6 @@ project(test LANGUAGES C CXX)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
 
 # includes
-include(CheckCCompilerFlag)
-
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     include(CodeCoverage)
     append_coverage_compiler_flags()
@@ -43,12 +41,7 @@ find_package(CS2 REQUIRED)
 set(CMOCKA_BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../deps/cmocka")
 
 # optimizations
-check_c_compiler_flag(-Ofast COMPILER_SUPPORT_OFAST)
-if(COMPILER_SUPPORT_OFAST)
-    set(COMPILER_RELEASE_OPTIMIZATION -Ofast)
-else()
-    set(COMPILER_RELEASE_OPTIMIZATION -O3)
-endif()
+set(COMPILER_RELEASE_OPTIMIZATION -O3)
 
 # output directory
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bin")
