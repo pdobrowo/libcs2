@@ -70,6 +70,7 @@ static void _cs2_calc_r(struct cs2_vec3f_s *r, const struct cs2_vec3f_s *v)
         cs2_vec3f_set(r, v->z, v->y, -v->x); /* take z-x plane */
 }
 
+#ifndef NDEBUG
 static void _cs2_debug_verify_eigen_decomposition(const struct cs2_predgparam3f_s *pp, const struct cs2_predg3f_s *g)
 {
     struct cs2_spinquad3f_s sq;
@@ -286,6 +287,7 @@ void _cs2_debug_verify_inverse_pquvc(const struct cs2_spinquad3f_s *sq, const st
                    "eps=%.12f, qv=%.12f",
                    EPS_LEN, qv);
 }
+#endif /* !NDEBUG */
 
 static void _cs2_calc_ellipsoidal_aligned_eigenvectors(struct cs2_vec4f_s ev[4], const struct cs2_vec3f_s *ph, const struct cs2_vec3f_s *qh, double sgn_uv)
 {
@@ -339,7 +341,9 @@ static void _cs2_calc_ellipsoidal_eigenvector(struct cs2_vec4f_s *w, const struc
     cs2_pin3f_cl(&uhvh, &uh, &vh);
     cs2_pin3f_cl(&phxuhqhxvh, &phxuh, &qhxvh);
     cs2_pin3f_mad4(&wp, &CS2_PIN3F_ONE, 1.0, &phxuhqhxvh, a * b, &phqh, -a, &uhvh, -b);
+#ifndef NDEBUG
     _cs2_debug_verify_ellipsoidal_eigenpinor(&wp);
+#endif
     cs2_pin3f_mul(&ws, &wp, 0.5 / sqrt(_cs2_clamp_0(wp.p0)));
     cs2_vec4f_from_pin3f(w, &ws);
 }
@@ -395,8 +399,6 @@ static void _cs2_calc_toroidal_eigenplane(struct cs2_vec4f_s *w1, struct cs2_vec
 
 static void _cs2_calc_eigen_decomposition(struct cs2_predgparam3f_s *pp, const struct cs2_predg3f_s *g)
 {
-    int i;
-
     /* eigenvalues */
     pp->e[0] = pp->c - (pp->a + pp->b);
     pp->e[1] = pp->c - (pp->a - pp->b);
@@ -467,12 +469,14 @@ static void _cs2_calc_eigen_decomposition(struct cs2_predgparam3f_s *pp, const s
             break;
     }
 
+#ifndef NDEBUG
     /* debug */
-    for (i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; ++i)
         _cs2_debug_verify_eigenvector(&pp->ev[i]);
 
     _cs2_debug_verify_eigen_decomposition(pp, g);
     _cs2_debug_verify_rotation_matrix(pp);
+#endif
 }
 
 static void _cs2_improper_eigen_decomposition(struct cs2_predgparam3f_s *pp, const struct cs2_predg3f_s *g)
@@ -1192,7 +1196,9 @@ void cs2_predg3f_from_spinquad3f(struct cs2_predg3f_s *pg, const struct cs2_spin
     cs2_mat33f_transform(&v, &m, &ngwphxngxh);
     cs2_vec3f_mul(&v, &v, nu / 2.0);
 
+#ifndef NDEBUG
     _cs2_debug_verify_inverse_pquvc(sq, &p, &q, &u, &v, c);
+#endif
 
     cs2_predg3f_from_pquvc(pg, &p, &q, &u, &v, c, alpha, beta);
 }
@@ -1512,6 +1518,8 @@ void cs2_predgparam3f_eval(struct cs2_spin3f_s *s, const struct cs2_predgparam3f
     s->s31 = pgp->ev[0].z * t12 + pgp->ev[1].z * t23 + pgp->ev[2].z * t31 + pgp->ev[3].z * t0;
     s->s0 = pgp->ev[0].w * t12 + pgp->ev[1].w * t23 + pgp->ev[2].w * t31 + pgp->ev[3].w * t0;
 
+#ifndef NDEBUG
     /* debug */
     _cs2_debug_verify_spinor(s);
+#endif
 }
