@@ -5,41 +5,21 @@
  # Copyright 2015 Przemyslaw Dobrowolski <przemyslaw.dobrowolski@xtb.com>
  #
  ##
-project(decomp)
-cmake_minimum_required(VERSION 2.8.12)
+cmake_minimum_required(VERSION 3.16...4.0)
+project(decomp LANGUAGES CXX)
 
 # modules
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/../../cmake)
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake")
 
 # cs2
 find_package(CS2 REQUIRED)
-include_directories(${CS2_INCLUDE_DIR})
-link_directories(${CS2_LIBRARY_DIR})
 
 # CGAL
 find_package(CGAL REQUIRED)
 include(${CGAL_USE_FILE})
 
-# compiler settings
-add_definitions(
-    -Wall
-    -Wextra
-    -pedantic
-    -ansi
-    -Wno-long-long
-)
-
-# setup
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fvisibility=hidden")
-
-# optimization
-set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -fomit-frame-pointer -mtune=native")
-
 # output directory
-set(LIBRARY_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/../../bin)
-
-# internal
-include_directories(${CMAKE_SOURCE_DIR}/inc)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../bin")
 
 # inc
 set(decomp_HEADERS
@@ -54,11 +34,29 @@ set(decomp_SOURCES
 
 add_library(decomp SHARED ${decomp_SOURCES})
 
-target_link_libraries(decomp
-    ${CS2_LIBRARIES}
+set_target_properties(decomp PROPERTIES CXX_VISIBILITY_PRESET hidden)
+
+target_include_directories(decomp
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/inc"
 )
 
-message("CS2 system: ${CMAKE_SYSTEM_NAME}")
-message("CS2 system version: ${CMAKE_SYSTEM_VERSION}")
-message("CS2 compiler: ${CMAKE_CXX_COMPILER_ID}")
-message("CS2 processor: ${CMAKE_SYSTEM_PROCESSOR}")
+target_compile_options(decomp
+    PRIVATE
+        -Wall
+        -Wextra
+        -pedantic
+        -ansi
+        -Wno-long-long
+        $<$<CONFIG:Release>:-fomit-frame-pointer -mtune=native>
+)
+
+target_link_libraries(decomp
+    PRIVATE
+        CS2::cs2
+)
+
+message(STATUS "CS2 system: ${CMAKE_SYSTEM_NAME}")
+message(STATUS "CS2 system version: ${CMAKE_SYSTEM_VERSION}")
+message(STATUS "CS2 compiler: ${CMAKE_CXX_COMPILER_ID}")
+message(STATUS "CS2 processor: ${CMAKE_SYSTEM_PROCESSOR}")

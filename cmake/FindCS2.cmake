@@ -1,93 +1,88 @@
 #
-# Try to find the CS2 librairies
+# Try to find the CS2 libraries
 #
-# CS2_FOUND - system has CS2 lib
-# CS2_INCLUDE_DIR - the CS2 include directory
-# CS2_LIBRARY_DIR - the CS2 library directory
-# CS2_LIBRARIES - libraries needed to use CS2
-# CS2_STATIC_LIBRARIES - static libraries needed to use CS2
-# 
+# Imported targets:
+#   CS2::cs2   - shared CS2 library
+#   CS2::cs2_s - static CS2 library
+#
+# Variables:
+#   CS2_FOUND            - system has CS2 lib
+#   CS2_INCLUDE_DIR      - the CS2 include directories
+#   CS2_LIBRARY_DIR      - the CS2 library directory
+#   CS2_LIBRARIES        - libraries needed to use CS2 (shared)
+#   CS2_STATIC_LIBRARIES - libraries needed to use CS2 (static)
+#
 
-# modules
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_LIST_DIR})
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
 
 # cs2: base
-set(CS2_DIR ${CMAKE_CURRENT_LIST_DIR}/..)
+get_filename_component(CS2_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 
 # deps: gmp
 find_package(GMP REQUIRED)
 
 # deps: qhull
-set(QHULL_BASE_DIR ${CS2_DIR}/deps/qhull)
+set(QHULL_BASE_DIR "${CS2_DIR}/deps/qhull")
+set(QHULL_STATIC_LIB "${QHULL_BASE_DIR}/lib/libqhullstatic_r.a")
 
 # cs2: include
-set(CS2_INCLUDE_DIR ${CS2_DIR}/inc)
-set(CS2_INCLUDE_DIR ${CS2_INCLUDE_DIR} ${GMP_INCLUDE_DIR})
-set(CS2_INCLUDE_DIR ${CS2_INCLUDE_DIR} ${QHULL_BASE_DIR}/include)
+set(CS2_INCLUDE_DIR
+    "${CS2_DIR}/inc"
+    ${GMP_INCLUDE_DIR}
+    "${QHULL_BASE_DIR}/include"
+)
 
-# cs2: shared
-set(CS2_LIBRARY_DIR ${CS2_DIR}/lib)
-set(CS2_LIBRARIES cs2)
-set(CS2_LIBRARIES ${CS2_LIBRARIES} ${GMP_LIBRARIES})
-set(CS2_LIBRARIES ${CS2_LIBRARIES} ${QHULL_BASE_DIR}/lib/libqhullstatic_r.a)
-set(CS2_LIBRARIES ${CS2_LIBRARIES} c m)
+# cs2: library directory
+set(CS2_LIBRARY_DIR "${CS2_DIR}/lib")
 
-if(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-    set(CS2_LIBRARIES ${CS2_LIBRARIES} dl)
-endif(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-
-if(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD" OR
-   ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD" OR
-   ${CMAKE_SYSTEM_NAME} MATCHES "NetBSD" OR
-   ${CMAKE_SYSTEM_NAME} MATCHES "DragonFly")
+# platform system libraries
+set(_cs2_sys_libs m)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    list(APPEND _cs2_sys_libs ${CMAKE_DL_LIBS})
+elseif(CMAKE_SYSTEM_NAME MATCHES "^(FreeBSD|OpenBSD|NetBSD|DragonFly)$")
     # link: backtrace, backtrace_symbols
-    set(CS2_LIBRARIES ${CS2_LIBRARIES} execinfo)
-endif(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD" OR
-      ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD" OR
-      ${CMAKE_SYSTEM_NAME} MATCHES "NetBSD" OR
-      ${CMAKE_SYSTEM_NAME} MATCHES "DragonFly")
+    list(APPEND _cs2_sys_libs execinfo)
+endif()
 
-# cs2: static
-set(CS2_STATIC_LIBRARIES ${CS2_DIR}/lib/libcs2_s.a)
-set(CS2_STATIC_LIBRARIES ${CS2_STATIC_LIBRARIES} ${GMP_LIBRARIES})
-set(CS2_STATIC_LIBRARIES ${CS2_STATIC_LIBRARIES} ${QHULL_BASE_DIR}/lib/libqhullstatic_r.a)
-set(CS2_STATIC_LIBRARIES ${CS2_STATIC_LIBRARIES} c m)
+# cs2: shared & static variable lists
+set(CS2_LIBRARIES
+    "${CS2_LIBRARY_DIR}/${CMAKE_SHARED_LIBRARY_PREFIX}cs2${CMAKE_SHARED_LIBRARY_SUFFIX}"
+    ${GMP_LIBRARIES}
+    "${QHULL_STATIC_LIB}"
+    ${_cs2_sys_libs}
+)
 
-if(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-    set(CS2_STATIC_LIBRARIES ${CS2_STATIC_LIBRARIES} dl)
-endif(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
+set(CS2_STATIC_LIBRARIES
+    "${CS2_LIBRARY_DIR}/${CMAKE_STATIC_LIBRARY_PREFIX}cs2_s${CMAKE_STATIC_LIBRARY_SUFFIX}"
+    ${GMP_LIBRARIES}
+    "${QHULL_STATIC_LIB}"
+    ${_cs2_sys_libs}
+)
 
-if(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD" OR
-   ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD" OR
-   ${CMAKE_SYSTEM_NAME} MATCHES "NetBSD" OR
-   ${CMAKE_SYSTEM_NAME} MATCHES "DragonFly")
-    # link: backtrace, backtrace_symbols
-    set(CS2_STATIC_LIBRARIES ${CS2_STATIC_LIBRARIES} execinfo)
-endif(${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD" OR
-      ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD" OR
-      ${CMAKE_SYSTEM_NAME} MATCHES "NetBSD" OR
-      ${CMAKE_SYSTEM_NAME} MATCHES "DragonFly")
+include(FindPackageHandleStandardArgs)
+find_package_handle_standard_args(CS2
+    DEFAULT_MSG
+    CS2_DIR
+    CS2_INCLUDE_DIR
+    CS2_LIBRARY_DIR
+)
 
-# info
-message(STATUS "CS2_DIR: ${CS2_DIR}")
-message(STATUS "CS2_INCLUDE_DIR: ${CS2_INCLUDE_DIR}")
-message(STATUS "CS2_LIBRARY_DIR: ${CS2_LIBRARY_DIR}")
-message(STATUS "CS2_LIBRARIES: ${CS2_LIBRARIES}")
-message(STATUS "CS2_STATIC_LIBRARIES: ${CS2_STATIC_LIBRARIES}")
-
-# setup
-if(CS2_LIBRARY_DIR AND CS2_INCLUDE_DIR AND CS2_LIBRARIES AND CS2_STATIC_LIBRARIES)
-    SET(CS2_FOUND "YES")
-else(CS2_LIBRARY_DIR AND CS2_INCLUDE_DIR AND CS2_LIBRARIES AND CS2_STATIC_LIBRARIES)
-    SET(CS2_FOUND "NO")
-endif(CS2_LIBRARY_DIR AND CS2_INCLUDE_DIR AND CS2_LIBRARIES AND CS2_STATIC_LIBRARIES)
-
-# summary
 if(CS2_FOUND)
-    message(STATUS "CS2 found")
-else(CS2_FOUND)
-    if(CS2_FIND_REQUIRED)
-        message(FATAL_ERROR "CS2 not found")
-    endif(CS2_FIND_REQUIRED)
-endif(CS2_FOUND)
+    if(NOT TARGET CS2::cs2)
+        add_library(CS2::cs2 SHARED IMPORTED)
+        set_target_properties(CS2::cs2 PROPERTIES
+            IMPORTED_LOCATION "${CS2_LIBRARY_DIR}/${CMAKE_SHARED_LIBRARY_PREFIX}cs2${CMAKE_SHARED_LIBRARY_SUFFIX}"
+            INTERFACE_INCLUDE_DIRECTORIES "${CS2_INCLUDE_DIR}"
+            INTERFACE_LINK_LIBRARIES "GMP::GMP;${QHULL_STATIC_LIB};${_cs2_sys_libs}"
+        )
+    endif()
 
+    if(NOT TARGET CS2::cs2_s)
+        add_library(CS2::cs2_s STATIC IMPORTED)
+        set_target_properties(CS2::cs2_s PROPERTIES
+            IMPORTED_LOCATION "${CS2_LIBRARY_DIR}/${CMAKE_STATIC_LIBRARY_PREFIX}cs2_s${CMAKE_STATIC_LIBRARY_SUFFIX}"
+            INTERFACE_INCLUDE_DIRECTORIES "${CS2_INCLUDE_DIR}"
+            INTERFACE_LINK_LIBRARIES "GMP::GMP;${QHULL_STATIC_LIB};${_cs2_sys_libs}"
+        )
+    endif()
+endif()

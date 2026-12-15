@@ -22,64 +22,36 @@
  # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  # SOFTWARE.
  ##
-project(test)
-cmake_minimum_required(VERSION 2.8.12)
+cmake_minimum_required(VERSION 3.16...4.0)
+project(test LANGUAGES C CXX)
 
 # modules
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/../cmake)
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
 
 # includes
 include(CheckCCompilerFlag)
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     include(CodeCoverage)
+    append_coverage_compiler_flags()
 endif()
 
 # deps: cs2 (local)
 find_package(CS2 REQUIRED)
-include_directories(${CS2_INCLUDE_DIR})
 
 # deps: cmocka (local)
-set(CMOCKA_BASE_DIR ${CMAKE_SOURCE_DIR}/../deps/cmocka)
-include_directories(${CMOCKA_BASE_DIR}/include)
-
-# code coverage
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    append_coverage_compiler_flags()
-endif()
-
-# compiler flags
-set(COMPILER_FLAGS "-Wall -Wextra -Wno-long-long -Wformat=2 -Wno-variadic-macros")
-
-# standard
-add_definitions(-D_GNU_SOURCE)
-
-# standard
-check_c_compiler_flag("-std=c99" COMPILER_SUPPORTS_C99)
-
-if(COMPILER_SUPPORTS_C99)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99")
-else()
-    message(STATUS "The compiler ${CMAKE_C_COMPILER} has no C99 support. Please use a different C compiler.")
-endif()
+set(CMOCKA_BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../deps/cmocka")
 
 # optimizations
 check_c_compiler_flag(-Ofast COMPILER_SUPPORT_OFAST)
-
 if(COMPILER_SUPPORT_OFAST)
     set(COMPILER_RELEASE_OPTIMIZATION -Ofast)
-else(COMPILER_SUPPORT_OFAST)
+else()
     set(COMPILER_RELEASE_OPTIMIZATION -O3)
-endif(COMPILER_SUPPORT_OFAST)
-
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${COMPILER_FLAGS}")
-set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} ${COMPILER_RELEASE_OPTIMIZATION} -fomit-frame-pointer -mtune=native")
+endif()
 
 # output directory
-set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/../bin)
-
-# internal
-include_directories(${CMAKE_SOURCE_DIR}/inc)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bin")
 
 # inc
 set(test_HEADERS
@@ -113,11 +85,35 @@ set(test_SOURCES
 
 add_executable(test ${test_SOURCES})
 
-# deps: cs2 (local)
-target_link_libraries(test ${CS2_STATIC_LIBRARIES})
+set_target_properties(test PROPERTIES
+    C_STANDARD 99
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
 
-# deps: cmocka (local)
-target_link_libraries(test ${CMOCKA_BASE_DIR}/lib/libcmocka.a)
+target_include_directories(test
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/inc"
+        "${CMOCKA_BASE_DIR}/include"
+)
+
+target_compile_definitions(test PRIVATE _GNU_SOURCE)
+
+target_compile_options(test
+    PRIVATE
+        -Wall
+        -Wextra
+        -Wno-long-long
+        -Wformat=2
+        -Wno-variadic-macros
+        $<$<CONFIG:Release>:${COMPILER_RELEASE_OPTIMIZATION} -fomit-frame-pointer -mtune=native>
+)
+
+target_link_libraries(test
+    PRIVATE
+        CS2::cs2_s
+        "${CMOCKA_BASE_DIR}/lib/libcmocka.a"
+)
 
 # code coverage
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
