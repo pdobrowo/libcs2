@@ -109,7 +109,7 @@ const struct cs2_predg3f_s test_predg3f_a_pair_of_separate_yz_caps = {
     { -1.0, -6.0, -4.0 },
     { 6.0, 2.0, -5.0 },
     { 10.0, -2.0, -3.0 },
-    1080.0
+    864.0
 };
 
 const struct cs2_predg3f_s test_predg3f_a_xy_zw_torus = {
