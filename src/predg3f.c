@@ -287,6 +287,39 @@ void _cs2_debug_verify_inverse_pquvc(const struct cs2_spinquad3f_s *sq, const st
                    EPS_LEN, qv);
 }
 
+static void _cs2_calc_ellipsoidal_aligned_eigenvectors(struct cs2_vec4f_s ev[4], const struct cs2_vec3f_s *ph, const struct cs2_vec3f_s *qh, double sgn_uv)
+{
+    struct cs2_vec3f_s n;
+    struct cs2_pin3f_s pq, qn, np, p0, p1, p2, p3;
+    const double s = sqrt(0.5);
+
+    cs2_vec3f_cross(&n, ph, qh);
+    cs2_vec3f_unit(&n, &n);
+    cs2_pin3f_cl(&pq, ph, qh);
+    cs2_pin3f_cl(&qn, qh, &n);
+    cs2_pin3f_cl(&np, &n, ph);
+
+    cs2_pin3f_mad2(&p0, &qn, s, &np, -s);
+    cs2_pin3f_mad2(&p1, &CS2_PIN3F_ONE, s, &pq, -s);
+    cs2_pin3f_mad2(&p2, &CS2_PIN3F_ONE, s, &pq, s);
+    cs2_pin3f_mad2(&p3, &qn, s, &np, s);
+
+    if (sgn_uv > 0.0)
+    {
+        cs2_vec4f_from_pin3f(&ev[0], &p0);
+        cs2_vec4f_from_pin3f(&ev[1], &p1);
+        cs2_vec4f_from_pin3f(&ev[2], &p2);
+        cs2_vec4f_from_pin3f(&ev[3], &p3);
+    }
+    else
+    {
+        cs2_vec4f_from_pin3f(&ev[0], &p1);
+        cs2_vec4f_from_pin3f(&ev[1], &p0);
+        cs2_vec4f_from_pin3f(&ev[2], &p3);
+        cs2_vec4f_from_pin3f(&ev[3], &p2);
+    }
+}
+
 static void _cs2_calc_ellipsoidal_eigenvector(struct cs2_vec4f_s *w, const struct cs2_vec3f_s *p, const struct cs2_vec3f_s *q, const struct cs2_vec3f_s *u, const struct cs2_vec3f_s *v, double a, double b)
 {
     /*
@@ -382,12 +415,32 @@ static void _cs2_calc_eigen_decomposition(struct cs2_predgparam3f_s *pp, const s
             break;
 
         case cs2_predgtype3f_ellipsoidal:
-            _cs2_calc_ellipsoidal_eigenvector(&pp->ev[0], &pp->p, &pp->q, &pp->u, &pp->v, 1.0, 1.0);
-            _cs2_calc_ellipsoidal_eigenvector(&pp->ev[1], &pp->p, &pp->q, &pp->u, &pp->v, 1.0, -1.0);
-            _cs2_calc_ellipsoidal_eigenvector(&pp->ev[2], &pp->p, &pp->q, &pp->u, &pp->v, -1.0, 1.0);
-            _cs2_calc_ellipsoidal_eigenvector(&pp->ev[3], &pp->p, &pp->q, &pp->u, &pp->v, -1.0, -1.0);
+        {
+            struct cs2_vec3f_s ph, qh, uh, vh;
+            double dpv, dqu;
+
+            cs2_vec3f_unit(&ph, &pp->p);
+            cs2_vec3f_unit(&qh, &pp->q);
+            cs2_vec3f_unit(&uh, &pp->u);
+            cs2_vec3f_unit(&vh, &pp->v);
+
+            dpv = cs2_vec3f_dot(&ph, &vh);
+            dqu = cs2_vec3f_dot(&qh, &uh);
+
+            if (_cs2_almost_equal(fabs(dpv), 1.0) && _cs2_almost_equal(fabs(dqu), 1.0))
+            {
+                _cs2_calc_ellipsoidal_aligned_eigenvectors(pp->ev, &ph, &qh, dpv * dqu);
+            }
+            else
+            {
+                _cs2_calc_ellipsoidal_eigenvector(&pp->ev[0], &pp->p, &pp->q, &pp->u, &pp->v, 1.0, 1.0);
+                _cs2_calc_ellipsoidal_eigenvector(&pp->ev[1], &pp->p, &pp->q, &pp->u, &pp->v, 1.0, -1.0);
+                _cs2_calc_ellipsoidal_eigenvector(&pp->ev[2], &pp->p, &pp->q, &pp->u, &pp->v, -1.0, 1.0);
+                _cs2_calc_ellipsoidal_eigenvector(&pp->ev[3], &pp->p, &pp->q, &pp->u, &pp->v, -1.0, -1.0);
+            }
 
             break;
+        }
 
         case cs2_predgtype3f_toroidal:
             if (_cs2_almost_zero_vector(&pp->p) || _cs2_almost_zero_vector(&pp->q))
