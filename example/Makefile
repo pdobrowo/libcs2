@@ -1,9 +1,14 @@
+.PHONY: all debug release clean
+
 DIRS := btreeconv decomp exact float mplanner vis
 
 all: release
 
 debug:
-	$(foreach DIR,$(DIRS),$(MAKE) debug -C $(DIR);)
+	@set -e; for dir in $(DIRS); do $(MAKE) debug -C $$dir; done
 
 release:
-	$(foreach DIR,$(DIRS),$(MAKE) release -C $(DIR);)
+	@set -e; for dir in $(DIRS); do $(MAKE) release -C $$dir; done
+
+clean:
+	@set -e; for dir in $(DIRS); do $(MAKE) clean -C $$dir; done
