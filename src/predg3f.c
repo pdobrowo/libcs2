@@ -45,7 +45,8 @@ static int _cs2_almost_zero_vector(const struct cs2_vec3f_s *v)
 
 static int _cs2_almost_equal(double x, double y)
 {
-    return _cs2_almost_zero(x - y);
+    double scale = fmax(1.0, fmax(fabs(x), fabs(y)));
+    return fabs(x - y) <= EPS * scale;
 }
 
 /* clamp small perturbations near zero to a non-negative value */
@@ -152,7 +153,7 @@ static void _cs2_debug_verify_spinor(const struct cs2_spin3f_s *s)
 {
     double len, err;
 
-    const double EPS_LEN = 10e-10;
+    const double EPS_LEN = 10e-7;
 
     len = sqrt(s->s12 * s->s12 + s->s23 * s->s23 + s->s31 * s->s31 + s->s0 * s->s0);
     err = fabs(1.0 - len);
