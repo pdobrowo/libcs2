@@ -539,7 +539,7 @@ static enum cs2_predgparamtype3f_e _cs2_ellipsoidal_param_type(double a, double 
             return cs2_predgparamtype3f_a_pair_of_yz_crossed_ellipsoids;
 
         if (_cs2_almost_equal(c, t))
-            return cs2_predgparamtype3f_a_pair_of_separate_yz_caps;
+            return cs2_predgparamtype3f_a_pair_of_points;
 
         if (c < -t)
             return cs2_predgparamtype3f_an_empty_set;
@@ -568,7 +568,7 @@ static enum cs2_predgparamtype3f_e _cs2_ellipsoidal_param_type(double a, double 
             return cs2_predgparamtype3f_a_notched_y_barrel;
 
         if (_cs2_almost_equal(c, a + b))
-            return cs2_predgparamtype3f_a_pair_of_separate_yz_caps;
+            return cs2_predgparamtype3f_a_pair_of_points;
 
         if (c < - a - b)
             return cs2_predgparamtype3f_an_empty_set;
@@ -600,7 +600,7 @@ static enum cs2_predgparamtype3f_e _cs2_ellipsoidal_param_type(double a, double 
             return cs2_predgparamtype3f_a_notched_z_barrel;
 
         if (_cs2_almost_equal(c, a + b))
-            return cs2_predgparamtype3f_a_pair_of_separate_yz_caps;
+            return cs2_predgparamtype3f_a_pair_of_points;
 
         if (c < - a - b)
             return cs2_predgparamtype3f_an_empty_set;
