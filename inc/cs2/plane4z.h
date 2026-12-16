@@ -22,32 +22,32 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#ifndef CS2_PLANE4X_H
-#define CS2_PLANE4X_H
+#ifndef CS2_PLANE4Z_H
+#define CS2_PLANE4Z_H
 
 #include "defs.h"
-#include "vec4x.h"
+#include "vec4z.h"
 #include <gmp.h>
 
 CS2_API_BEGIN
 
 /**
  * Exact 4D hyperplane defined by n * p + d = 0 with an exact integer
- * normal vector n (cs2_vec4x_s) and integer offset d (mpz_t).
+ * normal vector n (cs2_vec4z_s) and integer offset d (mpz_t).
  */
-struct cs2_plane4x_s
+struct cs2_plane4z_s
 {
-    struct cs2_vec4x_s n;
+    struct cs2_vec4z_s n;
     mpz_t d;
 };
 
-CS2_API void cs2_plane4x_init(struct cs2_plane4x_s *p);
-CS2_API void cs2_plane4x_clear(struct cs2_plane4x_s *p);
+CS2_API void cs2_plane4z_init(struct cs2_plane4z_s *p);
+CS2_API void cs2_plane4z_clear(struct cs2_plane4z_s *p);
 
-CS2_API void cs2_plane4x_set(struct cs2_plane4x_s *p, const struct cs2_vec4x_s *vn, mpz_srcptr d);
-CS2_API void cs2_plane4x_copy(struct cs2_plane4x_s *p, const struct cs2_plane4x_s *pa);
-CS2_API void cs2_plane4x_pops(mpz_ptr s, const struct cs2_plane4x_s *p, const struct cs2_vec4x_s *vp);
+CS2_API void cs2_plane4z_set(struct cs2_plane4z_s *p, const struct cs2_vec4z_s *vn, mpz_srcptr d);
+CS2_API void cs2_plane4z_copy(struct cs2_plane4z_s *p, const struct cs2_plane4z_s *pa);
+CS2_API void cs2_plane4z_pops(mpz_ptr s, const struct cs2_plane4z_s *p, const struct cs2_vec4z_s *vp);
 
 CS2_API_END
 
-#endif /* CS2_PLANE4X_H */
+#endif /* CS2_PLANE4Z_H */

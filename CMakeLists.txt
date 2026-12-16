@@ -67,18 +67,18 @@ set(cs2_HEADERS
     inc/cs2/mathf.h
 
     # exact integer arithmetic
-    inc/cs2/vec3x.h
-    inc/cs2/vec4x.h
-    inc/cs2/mat33x.h
-    inc/cs2/mat44x.h
-    inc/cs2/plane3x.h
-    inc/cs2/plane4x.h
-    inc/cs2/pin3x.h
-    inc/cs2/spin3x.h
-    inc/cs2/spinquad3x.h
-    inc/cs2/predh3x.h
-    inc/cs2/preds3x.h
-    inc/cs2/predg3x.h
+    inc/cs2/vec3z.h
+    inc/cs2/vec4z.h
+    inc/cs2/mat33z.h
+    inc/cs2/mat44z.h
+    inc/cs2/plane3z.h
+    inc/cs2/plane4z.h
+    inc/cs2/pin3z.h
+    inc/cs2/spin3z.h
+    inc/cs2/spinquad3z.h
+    inc/cs2/predh3z.h
+    inc/cs2/preds3z.h
+    inc/cs2/predg3z.h
 
     # other
     inc/cs2/arch.h
@@ -120,18 +120,18 @@ set(cs2_SOURCES
     src/mathf.c
 
     # exact integer arithmetic
-    src/vec3x.c
-    src/vec4x.c
-    src/mat33x.c
-    src/mat44x.c
-    src/plane3x.c
-    src/plane4x.c
-    src/pin3x.c
-    src/spin3x.c
-    src/spinquad3x.c
-    src/predh3x.c
-    src/preds3x.c
-    src/predg3x.c
+    src/vec3z.c
+    src/vec4z.c
+    src/mat33z.c
+    src/mat44z.c
+    src/plane3z.c
+    src/plane4z.c
+    src/pin3z.c
+    src/spin3z.c
+    src/spinquad3z.c
+    src/predh3z.c
+    src/preds3z.c
+    src/predg3z.c
 
     # other
     src/plugin.c

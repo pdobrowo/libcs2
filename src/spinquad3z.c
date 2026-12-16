@@ -22,15 +22,15 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/spinquad3x.h"
-#include "cs2/vec3x.h"
-#include "cs2/predh3x.h"
-#include "cs2/preds3x.h"
-#include "cs2/predg3x.h"
-#include "cs2/pin3x.h"
+#include "cs2/spinquad3z.h"
+#include "cs2/vec3z.h"
+#include "cs2/predh3z.h"
+#include "cs2/preds3z.h"
+#include "cs2/predg3z.h"
+#include "cs2/pin3z.h"
 #include <gmp.h>
 
-void cs2_spinquad3x_init(struct cs2_spinquad3x_s *sq)
+void cs2_spinquad3z_init(struct cs2_spinquad3z_s *sq)
 {
     mpz_init(sq->a11);
     mpz_init(sq->a22);
@@ -44,7 +44,7 @@ void cs2_spinquad3x_init(struct cs2_spinquad3x_s *sq)
     mpz_init(sq->a34);
 }
 
-void cs2_spinquad3x_clear(struct cs2_spinquad3x_s *sq)
+void cs2_spinquad3z_clear(struct cs2_spinquad3z_s *sq)
 {
     mpz_clear(sq->a11);
     mpz_clear(sq->a22);
@@ -58,34 +58,34 @@ void cs2_spinquad3x_clear(struct cs2_spinquad3x_s *sq)
     mpz_clear(sq->a34);
 }
 
-void cs2_spinquad3x_from_predh3x(struct cs2_spinquad3x_s *sq, const struct cs2_predh3x_s *ph)
+void cs2_spinquad3z_from_predh3z(struct cs2_spinquad3z_s *sq, const struct cs2_predh3z_s *ph)
 {
-    struct cs2_predg3x_s g;
-    cs2_predg3x_init(&g);
-    cs2_predg3x_from_predh3x(&g, ph);
-    cs2_spinquad3x_from_predg3x(sq, &g);
-    cs2_predg3x_clear(&g);
+    struct cs2_predg3z_s g;
+    cs2_predg3z_init(&g);
+    cs2_predg3z_from_predh3z(&g, ph);
+    cs2_spinquad3z_from_predg3z(sq, &g);
+    cs2_predg3z_clear(&g);
 }
 
-void cs2_spinquad3x_from_preds3x(struct cs2_spinquad3x_s *sq, const struct cs2_preds3x_s *ps)
+void cs2_spinquad3z_from_preds3z(struct cs2_spinquad3z_s *sq, const struct cs2_preds3z_s *ps)
 {
-    struct cs2_predg3x_s g;
-    cs2_predg3x_init(&g);
-    cs2_predg3x_from_preds3x(&g, ps);
-    cs2_spinquad3x_from_predg3x(sq, &g);
-    cs2_predg3x_clear(&g);
+    struct cs2_predg3z_s g;
+    cs2_predg3z_init(&g);
+    cs2_predg3z_from_preds3z(&g, ps);
+    cs2_spinquad3z_from_predg3z(sq, &g);
+    cs2_predg3z_clear(&g);
 }
 
-void cs2_spinquad3x_from_predg3x(struct cs2_spinquad3x_s *sq, const struct cs2_predg3x_s *pg)
+void cs2_spinquad3z_from_predg3z(struct cs2_spinquad3z_s *sq, const struct cs2_predg3z_s *pg)
 {
-    struct cs2_vec3x_s p, q, u, v;
+    struct cs2_vec3z_s p, q, u, v;
     mpz_t pxqx, pxqy, pxqz, pyqx, pyqy, pyqz, pzqx, pzqy, pzqz, uxvx, uxvy, uxvz, uyvx, uyvy, uyvz, uzvx, uzvy, uzvz;
 
     /* init */
-    cs2_vec3x_init(&p);
-    cs2_vec3x_init(&q);
-    cs2_vec3x_init(&u);
-    cs2_vec3x_init(&v);
+    cs2_vec3z_init(&p);
+    cs2_vec3z_init(&q);
+    cs2_vec3z_init(&u);
+    cs2_vec3z_init(&v);
     mpz_init(pxqx);
     mpz_init(pxqy);
     mpz_init(pxqz);
@@ -106,7 +106,7 @@ void cs2_spinquad3x_from_predg3x(struct cs2_spinquad3x_s *sq, const struct cs2_p
     mpz_init(uzvz);
 
     /* p, q, u, v */
-    cs2_predg3x_pquv(&p, &q, &u, &v, pg);
+    cs2_predg3z_pquv(&p, &q, &u, &v, pg);
 
     /* multiplies */
     mpz_mul(pxqx, p.x, q.x);
@@ -194,10 +194,10 @@ void cs2_spinquad3x_from_predg3x(struct cs2_spinquad3x_s *sq, const struct cs2_p
     mpz_add(sq->a44, sq->a44, pg->c);
 
     /* clear */
-    cs2_vec3x_clear(&p);
-    cs2_vec3x_clear(&q);
-    cs2_vec3x_clear(&u);
-    cs2_vec3x_clear(&v);
+    cs2_vec3z_clear(&p);
+    cs2_vec3z_clear(&q);
+    cs2_vec3z_clear(&u);
+    cs2_vec3z_clear(&v);
     mpz_clear(pxqx);
     mpz_clear(pxqy);
     mpz_clear(pxqz);
@@ -218,7 +218,7 @@ void cs2_spinquad3x_from_predg3x(struct cs2_spinquad3x_s *sq, const struct cs2_p
     mpz_clear(uzvz);
 }
 
-void cs2_spinquad3x_eval(mpz_ptr s, const struct cs2_spinquad3x_s *sq, const struct cs2_pin3x_s *p)
+void cs2_spinquad3z_eval(mpz_ptr s, const struct cs2_spinquad3z_s *sq, const struct cs2_pin3z_s *p)
 {
     mpz_t t;
     mpz_init(t);

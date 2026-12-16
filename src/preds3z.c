@@ -22,27 +22,21 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#ifndef CS2_PREDS3X_H
-#define CS2_PREDS3X_H
+#include "cs2/preds3z.h"
+#include "cs2/vec3z.h"
 
-#include "defs.h"
-#include "vec3x.h"
-
-CS2_API_BEGIN
-
-/**
- * screw predicate:
- *
- *    (K x L) * rot(A - B) + (K - L) * rot(A x B)
- */
-struct cs2_preds3x_s
+void cs2_preds3z_init(struct cs2_preds3z_s *ps)
 {
-    struct cs2_vec3x_s k, l, a, b;
-};
+    cs2_vec3z_init(&ps->k);
+    cs2_vec3z_init(&ps->l);
+    cs2_vec3z_init(&ps->a);
+    cs2_vec3z_init(&ps->b);
+}
 
-CS2_API void cs2_preds3x_init(struct cs2_preds3x_s *ps);
-CS2_API void cs2_preds3x_clear(struct cs2_preds3x_s *ps);
-
-CS2_API_END
-
-#endif /* CS2_PREDS3X_H */
+void cs2_preds3z_clear(struct cs2_preds3z_s *ps)
+{
+    cs2_vec3z_clear(&ps->k);
+    cs2_vec3z_clear(&ps->l);
+    cs2_vec3z_clear(&ps->a);
+    cs2_vec3z_clear(&ps->b);
+}

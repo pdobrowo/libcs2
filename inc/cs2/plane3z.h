@@ -22,18 +22,25 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/predh3x.h"
-#include "cs2/vec3x.h"
-#include "cs2/plane3x.h"
+#ifndef CS2_PLANE3Z_H
+#define CS2_PLANE3Z_H
 
-void cs2_predh3x_init(struct cs2_predh3x_s *ph)
-{
-    cs2_vec3x_init(&ph->b);
-    cs2_plane3x_init(&ph->p);
-}
+#include "defs.h"
+#include "vec3z.h"
+#include <gmp.h>
 
-void cs2_predh3x_clear(struct cs2_predh3x_s *ph)
+CS2_API_BEGIN
+
+struct cs2_plane3z_s
 {
-    cs2_vec3x_clear(&ph->b);
-    cs2_plane3x_clear(&ph->p);
-}
+    struct cs2_vec3z_s n;
+    mpz_t d;
+};
+
+CS2_API void cs2_plane3z_init(struct cs2_plane3z_s *p);
+CS2_API void cs2_plane3z_clear(struct cs2_plane3z_s *p);
+CS2_API void cs2_plane3z_pops(mpz_ptr s, struct cs2_plane3z_s *p, struct cs2_vec3z_s *vp);
+
+CS2_API_END
+
+#endif /* CS2_PLANE3Z_H */

@@ -22,50 +22,34 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#ifndef CS2_SPINQUAD3X_H
-#define CS2_SPINQUAD3X_H
+#ifndef CS2_PIN3Z_H
+#define CS2_PIN3Z_H
 
 #include "defs.h"
-#include "predh3x.h"
-#include "preds3x.h"
-#include "predg3x.h"
-#include "pin3x.h"
 #include <gmp.h>
 
 CS2_API_BEGIN
 
-/**
- * spin quadric:
- *
- *    F(s) = a11 * s12^2 + a22 * s23^2 + a33 * s31^2 + a44 * s0^2
- *           + 2 (a12 * s12 * s23 + a13 * s12 * s31 + a14 * s12 * s0
- *              + a23 * s23 * s31 + a24 * s23 * s0 + a34 * s31 * s0)
- *
- *          | a11 a12 a13 a14 |
- *    Q_s = | a12 a22 a23 a24 |
- *          | a13 a23 a33 a34 |
- *          | a14 a24 a34 a44 |
- *
- *    s = [s12; s23, s31; s0]^T
- *
- *    F(s) = s^T Q_s s
- *
- *    s12^2 + s23^2 + s31^2 + s0^2 = 1
- */
-struct cs2_spinquad3x_s
+struct cs2_pin3z_s
 {
-    mpz_t a11, a22, a33, a44, a12, a13, a14, a23, a24, a34;
+    mpz_t p12, p23, p31, p0;
 };
 
-CS2_API void cs2_spinquad3x_init(struct cs2_spinquad3x_s *sq);
-CS2_API void cs2_spinquad3x_clear(struct cs2_spinquad3x_s *sq);
+CS2_API void cs2_pin3z_init(struct cs2_pin3z_s *p);
+CS2_API void cs2_pin3z_clear(struct cs2_pin3z_s *p);
 
-CS2_API void cs2_spinquad3x_from_predh3x(struct cs2_spinquad3x_s *sq, const struct cs2_predh3x_s *ph);
-CS2_API void cs2_spinquad3x_from_preds3x(struct cs2_spinquad3x_s *sq, const struct cs2_preds3x_s *ps);
-CS2_API void cs2_spinquad3x_from_predg3x(struct cs2_spinquad3x_s *sq, const struct cs2_predg3x_s *pg);
+CS2_API void cs2_pin3z_set(struct cs2_pin3z_s *p, mpz_srcptr p12, mpz_srcptr p23, mpz_srcptr p31, mpz_srcptr p0);
+CS2_API void cs2_pin3z_set_si(struct cs2_pin3z_s *p, long p12, long p23, long p31, long p0);
+CS2_API void cs2_pin3z_zero(struct cs2_pin3z_s *p);
+CS2_API void cs2_pin3z_copy(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa);
 
-CS2_API void cs2_spinquad3x_eval(mpz_ptr s, const struct cs2_spinquad3x_s *sq, const struct cs2_pin3x_s *p);
+CS2_API void cs2_pin3z_mul(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa, mpz_srcptr sa);
+CS2_API void cs2_pin3z_mad2(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa, mpz_srcptr sa, const struct cs2_pin3z_s *pb, mpz_srcptr sb);
+CS2_API void cs2_pin3z_mad3(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa, mpz_srcptr sa, const struct cs2_pin3z_s *pb, mpz_srcptr sb, const struct cs2_pin3z_s *pc, mpz_srcptr sc);
+CS2_API void cs2_pin3z_mad4(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa, mpz_srcptr sa, const struct cs2_pin3z_s *pb, mpz_srcptr sb, const struct cs2_pin3z_s *pc, mpz_srcptr sc, const struct cs2_pin3z_s *pd, mpz_srcptr sd);
+
+CS2_API void cs2_pin3z_sqlen(mpz_ptr s, const struct cs2_pin3z_s *p);
 
 CS2_API_END
 
-#endif /* CS2_SPINQUAD3X_H */
+#endif /* CS2_PIN3Z_H */

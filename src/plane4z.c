@@ -22,36 +22,36 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/plane4x.h"
-#include "cs2/vec4x.h"
+#include "cs2/plane4z.h"
+#include "cs2/vec4z.h"
 #include <gmp.h>
 
-void cs2_plane4x_init(struct cs2_plane4x_s *p)
+void cs2_plane4z_init(struct cs2_plane4z_s *p)
 {
-    cs2_vec4x_init(&p->n);
+    cs2_vec4z_init(&p->n);
     mpz_init(p->d);
 }
 
-void cs2_plane4x_clear(struct cs2_plane4x_s *p)
+void cs2_plane4z_clear(struct cs2_plane4z_s *p)
 {
-    cs2_vec4x_clear(&p->n);
+    cs2_vec4z_clear(&p->n);
     mpz_clear(p->d);
 }
 
-void cs2_plane4x_set(struct cs2_plane4x_s *p, const struct cs2_vec4x_s *vn, mpz_srcptr d)
+void cs2_plane4z_set(struct cs2_plane4z_s *p, const struct cs2_vec4z_s *vn, mpz_srcptr d)
 {
-    cs2_vec4x_copy(&p->n, vn);
+    cs2_vec4z_copy(&p->n, vn);
     mpz_set(p->d, d);
 }
 
-void cs2_plane4x_copy(struct cs2_plane4x_s *p, const struct cs2_plane4x_s *pa)
+void cs2_plane4z_copy(struct cs2_plane4z_s *p, const struct cs2_plane4z_s *pa)
 {
-    cs2_vec4x_copy(&p->n, &pa->n);
+    cs2_vec4z_copy(&p->n, &pa->n);
     mpz_set(p->d, pa->d);
 }
 
-void cs2_plane4x_pops(mpz_ptr s, const struct cs2_plane4x_s *p, const struct cs2_vec4x_s *vp)
+void cs2_plane4z_pops(mpz_ptr s, const struct cs2_plane4z_s *p, const struct cs2_vec4z_s *vp)
 {
-    cs2_vec4x_dot(s, &p->n, vp);
+    cs2_vec4z_dot(s, &p->n, vp);
     mpz_add(s, s, p->d);
 }
