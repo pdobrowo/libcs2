@@ -27,6 +27,7 @@
 
 #include "defs.h"
 #include "vec3x.h"
+#include <gmp.h>
 
 CS2_API_BEGIN
 

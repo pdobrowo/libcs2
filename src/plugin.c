@@ -23,10 +23,11 @@
  * SOFTWARE.
  */
 #include "cs2/plugin.h"
+#include "cs2/assert.h"
+#include <stddef.h>
 #include <string.h>
 #include <stdlib.h>
 #include <dlfcn.h>
-#include <cs2/assert.h>
 
 #define PLUGIN_MAXPATH 1024
 

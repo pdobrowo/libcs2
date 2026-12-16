@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "cs2/pin3f.h"
+#include "cs2/vec3f.h"
 #include "test/test.h"
 #include <math.h>
 

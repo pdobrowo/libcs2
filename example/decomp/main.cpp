@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "../../plugin/decomp/decomp3f.h"
+#include "cs2/vec3f.h"
 #include "cs2/plugin.h"
 #include "cs2/timer.h"
 #include <cstdio>

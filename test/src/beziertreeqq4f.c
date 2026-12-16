@@ -24,7 +24,11 @@
  */
 #include "cs2/beziertreeqq4f.h"
 #include "cs2/predg3f.h"
+#include "cs2/vec3f.h"
+#include "cs2/vec4f.h"
+#include "cs2/spin3f.h"
 #include "test/test.h"
+#include <stddef.h>
 #include <math.h>
 
 #define EPS (10e-8)

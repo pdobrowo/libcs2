@@ -23,6 +23,8 @@
  * SOFTWARE.
  */
 #include "cs2/fmt.h"
+#include <stddef.h>
+#include <stdio.h>
 
 void cs2_fmt_indent(size_t n, FILE *f)
 {

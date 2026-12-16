@@ -26,6 +26,7 @@
 #define CS2_FMT_H
 
 #include "defs.h"
+#include <stddef.h>
 #include <stdio.h>
 
 CS2_API_BEGIN

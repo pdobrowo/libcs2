@@ -28,6 +28,7 @@
 #include "defs.h"
 #include "bezierqq4f.h"
 #include "vec4f.h"
+#include <stddef.h>
 
 CS2_API_BEGIN
 

@@ -73,6 +73,7 @@ set(test_SOURCES
     src/vec3f.c
     src/vec3x.c
     src/predg3f.c
+    src/predg3x.c
     src/pin3f.c
 )
 

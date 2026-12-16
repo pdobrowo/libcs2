@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "cs2/predtt3f.h"
+#include "cs2/preds3f.h"
 
 void cs2_predtt3f_decomp(struct cs2_predttdecomp3f_s *pttd, const struct cs2_predtt3f_s *ptt)
 {

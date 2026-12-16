@@ -23,6 +23,8 @@
  * SOFTWARE.
  */
 #include "cs2/predh3f.h"
+#include "cs2/vec3f.h"
+#include "cs2/plane3f.h"
 
 void cs2_predh3f_set(struct cs2_predh3f_s *ph, const struct cs2_vec3f_s *vb, const struct cs2_plane3f_s *pp)
 {

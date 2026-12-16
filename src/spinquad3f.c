@@ -24,6 +24,10 @@
  */
 #include "cs2/spinquad3f.h"
 #include "cs2/vec3f.h"
+#include "cs2/predh3f.h"
+#include "cs2/preds3f.h"
+#include "cs2/predg3f.h"
+#include "cs2/spin3f.h"
 #include "cs2/assert.h"
 #include <math.h>
 

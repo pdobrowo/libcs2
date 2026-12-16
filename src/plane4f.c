@@ -23,7 +23,10 @@
  * SOFTWARE.
  */
 #include "cs2/plane4f.h"
+#include "cs2/vec4f.h"
 #include "cs2/fmt.h"
+#include <stddef.h>
+#include <stdio.h>
 
 void cs2_plane4f_set(struct cs2_plane4f_s *p, const struct cs2_vec4f_s *vn, double d)
 {

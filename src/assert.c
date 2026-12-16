@@ -25,12 +25,12 @@
 #include "cs2/assert.h"
 #include "cs2/arch.h"
 #include "cs2/color.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include <ctype.h>
 #if defined(CS2_ARCH_UNIX)
-#include <unistd.h>
 #include <execinfo.h>
 #include <dlfcn.h>
 #include <link.h>

@@ -23,6 +23,8 @@
  * SOFTWARE.
  */
 #include "cs2/plane3x.h"
+#include "cs2/vec3x.h"
+#include <gmp.h>
 
 void cs2_plane3x_init(struct cs2_plane3x_s *p)
 {

@@ -25,6 +25,7 @@
 #include "cs2/timer.h"
 #include "cs2/arch.h"
 #include "cs2/assert.h"
+#include <stdint.h>
 #include <time.h>
 #if defined(CS2_ARCH_MSYS)
 #include <windows.h>

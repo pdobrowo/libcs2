@@ -25,6 +25,8 @@
 #include "cs2/vec3f.h"
 #include "cs2/fmt.h"
 #include "cs2/assert.h"
+#include <stddef.h>
+#include <stdio.h>
 #include <math.h>
 
 void cs2_vec3f_set(struct cs2_vec3f_s *v, double x, double y, double z)

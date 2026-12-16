@@ -28,7 +28,6 @@
 #include "defs.h"
 #include "vec3f.h"
 #include "vec4f.h"
-#include "mat44f.h"
 #include "predh3f.h"
 #include "preds3f.h"
 #include "spin3f.h"
