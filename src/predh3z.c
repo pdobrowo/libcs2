@@ -22,40 +22,18 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#ifndef CS2_SPIN3X_H
-#define CS2_SPIN3X_H
+#include "cs2/predh3z.h"
+#include "cs2/vec3z.h"
+#include "cs2/plane3z.h"
 
-#include "defs.h"
-#include "pin3x.h"
-#include "spin3f.h"
-#include <gmp.h>
-
-CS2_API_BEGIN
-
-/**
- * Exact indirect unit Spin(3) spinor represented via squared numerators,
- * exact signs, and a shared squared norm denominator over GMP mpz_t,
- * avoiding both division and square roots:
- *
- *   s = (s12_sgn * sqrt(s12_sq), s23_sgn * sqrt(s23_sq),
- *        s31_sgn * sqrt(s31_sq), s0_sgn  * sqrt(s0_sq)) / sqrt(sqlen)
- *
- * Invariant: s*_sq >= 0, s*_sgn in {-1, 0, 1} (0 iff s*_sq == 0),
- * and sqlen = s12_sq + s23_sq + s31_sq + s0_sq > 0.
- */
-struct cs2_spin3x_s
+void cs2_predh3z_init(struct cs2_predh3z_s *ph)
 {
-    mpz_t s12_sq, s23_sq, s31_sq, s0_sq, sqlen;
-    int s12_sgn, s23_sgn, s31_sgn, s0_sgn;
-};
+    cs2_vec3z_init(&ph->b);
+    cs2_plane3z_init(&ph->p);
+}
 
-CS2_API void cs2_spin3x_init(struct cs2_spin3x_s *s);
-CS2_API void cs2_spin3x_clear(struct cs2_spin3x_s *s);
-CS2_API void cs2_spin3x_copy(struct cs2_spin3x_s *s, const struct cs2_spin3x_s *sa);
-CS2_API void cs2_spin3x_from_pin3x(struct cs2_spin3x_s *s, const struct cs2_pin3x_s *p);
-CS2_API void cs2_spin3x_to_mpf(mpf_ptr s12, mpf_ptr s23, mpf_ptr s31, mpf_ptr s0, const struct cs2_spin3x_s *s, mp_bitcnt_t prec);
-CS2_API void cs2_spin3x_to_spin3f(struct cs2_spin3f_s *out, const struct cs2_spin3x_s *s);
-
-CS2_API_END
-
-#endif /* CS2_SPIN3X_H */
+void cs2_predh3z_clear(struct cs2_predh3z_s *ph)
+{
+    cs2_vec3z_clear(&ph->b);
+    cs2_plane3z_clear(&ph->p);
+}

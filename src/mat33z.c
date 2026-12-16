@@ -22,40 +22,40 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/mat33x.h"
-#include "cs2/vec3x.h"
+#include "cs2/mat33z.h"
+#include "cs2/vec3z.h"
 #include <gmp.h>
 
-void cs2_mat33x_init(struct cs2_mat33x_s *m)
+void cs2_mat33z_init(struct cs2_mat33z_s *m)
 {
     mpz_init(m->e00); mpz_init(m->e01); mpz_init(m->e02);
     mpz_init(m->e10); mpz_init(m->e11); mpz_init(m->e12);
     mpz_init(m->e20); mpz_init(m->e21); mpz_init(m->e22);
 }
 
-void cs2_mat33x_clear(struct cs2_mat33x_s *m)
+void cs2_mat33z_clear(struct cs2_mat33z_s *m)
 {
     mpz_clear(m->e00); mpz_clear(m->e01); mpz_clear(m->e02);
     mpz_clear(m->e10); mpz_clear(m->e11); mpz_clear(m->e12);
     mpz_clear(m->e20); mpz_clear(m->e21); mpz_clear(m->e22);
 }
 
-void cs2_mat33x_zero(struct cs2_mat33x_s *m)
+void cs2_mat33z_zero(struct cs2_mat33z_s *m)
 {
     mpz_set_si(m->e00, 0); mpz_set_si(m->e01, 0); mpz_set_si(m->e02, 0);
     mpz_set_si(m->e10, 0); mpz_set_si(m->e11, 0); mpz_set_si(m->e12, 0);
     mpz_set_si(m->e20, 0); mpz_set_si(m->e21, 0); mpz_set_si(m->e22, 0);
 }
 
-void cs2_mat33x_identity(struct cs2_mat33x_s *m)
+void cs2_mat33z_identity(struct cs2_mat33z_s *m)
 {
-    cs2_mat33x_zero(m);
+    cs2_mat33z_zero(m);
     mpz_set_si(m->e00, 1);
     mpz_set_si(m->e11, 1);
     mpz_set_si(m->e22, 1);
 }
 
-void cs2_mat33x_transform(struct cs2_vec3x_s *v, const struct cs2_mat33x_s *ma, const struct cs2_vec3x_s *va)
+void cs2_mat33z_transform(struct cs2_vec3z_s *v, const struct cs2_mat33z_s *ma, const struct cs2_vec3z_s *va)
 {
     mpz_t x, y, z, t;
     mpz_init(x);

@@ -71,9 +71,9 @@ set(test_SOURCES
     src/beziertreeqq4f.c
     src/hull4f.c
     src/vec3f.c
-    src/vec3x.c
+    src/vec3z.c
     src/predg3f.c
-    src/predg3x.c
+    src/predg3z.c
     src/pin3f.c
 )
 

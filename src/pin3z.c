@@ -22,10 +22,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/pin3x.h"
+#include "cs2/pin3z.h"
 #include <gmp.h>
 
-void cs2_pin3x_init(struct cs2_pin3x_s *p)
+void cs2_pin3z_init(struct cs2_pin3z_s *p)
 {
     mpz_init(p->p12);
     mpz_init(p->p23);
@@ -33,7 +33,7 @@ void cs2_pin3x_init(struct cs2_pin3x_s *p)
     mpz_init(p->p0);
 }
 
-void cs2_pin3x_clear(struct cs2_pin3x_s *p)
+void cs2_pin3z_clear(struct cs2_pin3z_s *p)
 {
     mpz_clear(p->p12);
     mpz_clear(p->p23);
@@ -41,7 +41,7 @@ void cs2_pin3x_clear(struct cs2_pin3x_s *p)
     mpz_clear(p->p0);
 }
 
-void cs2_pin3x_set(struct cs2_pin3x_s *p, mpz_srcptr p12, mpz_srcptr p23, mpz_srcptr p31, mpz_srcptr p0)
+void cs2_pin3z_set(struct cs2_pin3z_s *p, mpz_srcptr p12, mpz_srcptr p23, mpz_srcptr p31, mpz_srcptr p0)
 {
     mpz_set(p->p12, p12);
     mpz_set(p->p23, p23);
@@ -49,7 +49,7 @@ void cs2_pin3x_set(struct cs2_pin3x_s *p, mpz_srcptr p12, mpz_srcptr p23, mpz_sr
     mpz_set(p->p0, p0);
 }
 
-void cs2_pin3x_set_si(struct cs2_pin3x_s *p, long p12, long p23, long p31, long p0)
+void cs2_pin3z_set_si(struct cs2_pin3z_s *p, long p12, long p23, long p31, long p0)
 {
     mpz_set_si(p->p12, p12);
     mpz_set_si(p->p23, p23);
@@ -57,7 +57,7 @@ void cs2_pin3x_set_si(struct cs2_pin3x_s *p, long p12, long p23, long p31, long 
     mpz_set_si(p->p0, p0);
 }
 
-void cs2_pin3x_zero(struct cs2_pin3x_s *p)
+void cs2_pin3z_zero(struct cs2_pin3z_s *p)
 {
     mpz_set_si(p->p12, 0);
     mpz_set_si(p->p23, 0);
@@ -65,7 +65,7 @@ void cs2_pin3x_zero(struct cs2_pin3x_s *p)
     mpz_set_si(p->p0, 0);
 }
 
-void cs2_pin3x_copy(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa)
+void cs2_pin3z_copy(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa)
 {
     mpz_set(p->p12, pa->p12);
     mpz_set(p->p23, pa->p23);
@@ -73,7 +73,7 @@ void cs2_pin3x_copy(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa)
     mpz_set(p->p0, pa->p0);
 }
 
-void cs2_pin3x_mul(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa)
+void cs2_pin3z_mul(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa, mpz_srcptr sa)
 {
     mpz_mul(p->p12, pa->p12, sa);
     mpz_mul(p->p23, pa->p23, sa);
@@ -81,7 +81,7 @@ void cs2_pin3x_mul(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcp
     mpz_mul(p->p0, pa->p0, sa);
 }
 
-void cs2_pin3x_mad2(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa, const struct cs2_pin3x_s *pb, mpz_srcptr sb)
+void cs2_pin3z_mad2(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa, mpz_srcptr sa, const struct cs2_pin3z_s *pb, mpz_srcptr sb)
 {
     mpz_t r, t;
     mpz_init(r);
@@ -102,7 +102,7 @@ void cs2_pin3x_mad2(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_src
     mpz_clear(t);
 }
 
-void cs2_pin3x_mad3(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa, const struct cs2_pin3x_s *pb, mpz_srcptr sb, const struct cs2_pin3x_s *pc, mpz_srcptr sc)
+void cs2_pin3z_mad3(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa, mpz_srcptr sa, const struct cs2_pin3z_s *pb, mpz_srcptr sb, const struct cs2_pin3z_s *pc, mpz_srcptr sc)
 {
     mpz_t r, t;
     mpz_init(r);
@@ -131,7 +131,7 @@ void cs2_pin3x_mad3(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_src
     mpz_clear(t);
 }
 
-void cs2_pin3x_mad4(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa, const struct cs2_pin3x_s *pb, mpz_srcptr sb, const struct cs2_pin3x_s *pc, mpz_srcptr sc, const struct cs2_pin3x_s *pd, mpz_srcptr sd)
+void cs2_pin3z_mad4(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa, mpz_srcptr sa, const struct cs2_pin3z_s *pb, mpz_srcptr sb, const struct cs2_pin3z_s *pc, mpz_srcptr sc, const struct cs2_pin3z_s *pd, mpz_srcptr sd)
 {
     mpz_t r, t;
     mpz_init(r);
@@ -168,7 +168,7 @@ void cs2_pin3x_mad4(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_src
     mpz_clear(t);
 }
 
-void cs2_pin3x_sqlen(mpz_ptr s, const struct cs2_pin3x_s *p)
+void cs2_pin3z_sqlen(mpz_ptr s, const struct cs2_pin3z_s *p)
 {
     mpz_t t;
     mpz_init(t);

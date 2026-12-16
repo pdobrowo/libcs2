@@ -22,11 +22,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/vec4x.h"
-#include "cs2/pin3x.h"
+#include "cs2/vec4z.h"
+#include "cs2/pin3z.h"
 #include <gmp.h>
 
-void cs2_vec4x_init(struct cs2_vec4x_s *v)
+void cs2_vec4z_init(struct cs2_vec4z_s *v)
 {
     mpz_init(v->x);
     mpz_init(v->y);
@@ -34,7 +34,7 @@ void cs2_vec4x_init(struct cs2_vec4x_s *v)
     mpz_init(v->w);
 }
 
-void cs2_vec4x_clear(struct cs2_vec4x_s *v)
+void cs2_vec4z_clear(struct cs2_vec4z_s *v)
 {
     mpz_clear(v->x);
     mpz_clear(v->y);
@@ -42,7 +42,7 @@ void cs2_vec4x_clear(struct cs2_vec4x_s *v)
     mpz_clear(v->w);
 }
 
-void cs2_vec4x_set(struct cs2_vec4x_s *v, mpz_srcptr x, mpz_srcptr y, mpz_srcptr z, mpz_srcptr w)
+void cs2_vec4z_set(struct cs2_vec4z_s *v, mpz_srcptr x, mpz_srcptr y, mpz_srcptr z, mpz_srcptr w)
 {
     mpz_set(v->x, x);
     mpz_set(v->y, y);
@@ -50,7 +50,7 @@ void cs2_vec4x_set(struct cs2_vec4x_s *v, mpz_srcptr x, mpz_srcptr y, mpz_srcptr
     mpz_set(v->w, w);
 }
 
-void cs2_vec4x_set_si(struct cs2_vec4x_s *v, long x, long y, long z, long w)
+void cs2_vec4z_set_si(struct cs2_vec4z_s *v, long x, long y, long z, long w)
 {
     mpz_set_si(v->x, x);
     mpz_set_si(v->y, y);
@@ -58,7 +58,7 @@ void cs2_vec4x_set_si(struct cs2_vec4x_s *v, long x, long y, long z, long w)
     mpz_set_si(v->w, w);
 }
 
-void cs2_vec4x_zero(struct cs2_vec4x_s *v)
+void cs2_vec4z_zero(struct cs2_vec4z_s *v)
 {
     mpz_set_si(v->x, 0);
     mpz_set_si(v->y, 0);
@@ -66,12 +66,12 @@ void cs2_vec4x_zero(struct cs2_vec4x_s *v)
     mpz_set_si(v->w, 0);
 }
 
-int cs2_vec4x_is_zero(const struct cs2_vec4x_s *v)
+int cs2_vec4z_is_zero(const struct cs2_vec4z_s *v)
 {
     return !mpz_sgn(v->x) && !mpz_sgn(v->y) && !mpz_sgn(v->z) && !mpz_sgn(v->w);
 }
 
-void cs2_vec4x_copy(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va)
+void cs2_vec4z_copy(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va)
 {
     mpz_set(v->x, va->x);
     mpz_set(v->y, va->y);
@@ -79,7 +79,7 @@ void cs2_vec4x_copy(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va)
     mpz_set(v->w, va->w);
 }
 
-void cs2_vec4x_add(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, const struct cs2_vec4x_s *vb)
+void cs2_vec4z_add(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, const struct cs2_vec4z_s *vb)
 {
     mpz_add(v->x, va->x, vb->x);
     mpz_add(v->y, va->y, vb->y);
@@ -87,7 +87,7 @@ void cs2_vec4x_add(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, const st
     mpz_add(v->w, va->w, vb->w);
 }
 
-void cs2_vec4x_sub(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, const struct cs2_vec4x_s *vb)
+void cs2_vec4z_sub(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, const struct cs2_vec4z_s *vb)
 {
     mpz_sub(v->x, va->x, vb->x);
     mpz_sub(v->y, va->y, vb->y);
@@ -95,7 +95,7 @@ void cs2_vec4x_sub(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, const st
     mpz_sub(v->w, va->w, vb->w);
 }
 
-void cs2_vec4x_neg(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va)
+void cs2_vec4z_neg(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va)
 {
     mpz_neg(v->x, va->x);
     mpz_neg(v->y, va->y);
@@ -103,7 +103,7 @@ void cs2_vec4x_neg(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va)
     mpz_neg(v->w, va->w);
 }
 
-void cs2_vec4x_mul(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, mpz_srcptr sa)
+void cs2_vec4z_mul(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_srcptr sa)
 {
     mpz_mul(v->x, va->x, sa);
     mpz_mul(v->y, va->y, sa);
@@ -118,7 +118,7 @@ static void _cs2_mpz_mad2(mpz_ptr out, mpz_srcptr a, mpz_srcptr sa, mpz_srcptr b
     mpz_add(out, r, t);
 }
 
-void cs2_vec4x_mad2(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, mpz_srcptr sa, const struct cs2_vec4x_s *vb, mpz_srcptr sb)
+void cs2_vec4z_mad2(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_srcptr sa, const struct cs2_vec4z_s *vb, mpz_srcptr sb)
 {
     mpz_t r, t;
     mpz_init(r);
@@ -131,7 +131,7 @@ void cs2_vec4x_mad2(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, mpz_src
     mpz_clear(t);
 }
 
-void cs2_vec4x_mad3(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, mpz_srcptr sa, const struct cs2_vec4x_s *vb, mpz_srcptr sb, const struct cs2_vec4x_s *vc, mpz_srcptr sc)
+void cs2_vec4z_mad3(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_srcptr sa, const struct cs2_vec4z_s *vb, mpz_srcptr sb, const struct cs2_vec4z_s *vc, mpz_srcptr sc)
 {
     mpz_t r, t;
     mpz_init(r);
@@ -152,7 +152,7 @@ void cs2_vec4x_mad3(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, mpz_src
     mpz_clear(t);
 }
 
-void cs2_vec4x_mad4(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, mpz_srcptr sa, const struct cs2_vec4x_s *vb, mpz_srcptr sb, const struct cs2_vec4x_s *vc, mpz_srcptr sc, const struct cs2_vec4x_s *vd, mpz_srcptr sd)
+void cs2_vec4z_mad4(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_srcptr sa, const struct cs2_vec4z_s *vb, mpz_srcptr sb, const struct cs2_vec4z_s *vc, mpz_srcptr sc, const struct cs2_vec4z_s *vd, mpz_srcptr sd)
 {
     mpz_t r, t;
     mpz_init(r);
@@ -181,7 +181,7 @@ void cs2_vec4x_mad4(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, mpz_src
     mpz_clear(t);
 }
 
-void cs2_vec4x_mad5(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, mpz_srcptr sa, const struct cs2_vec4x_s *vb, mpz_srcptr sb, const struct cs2_vec4x_s *vc, mpz_srcptr sc, const struct cs2_vec4x_s *vd, mpz_srcptr sd, const struct cs2_vec4x_s *ve, mpz_srcptr se)
+void cs2_vec4z_mad5(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_srcptr sa, const struct cs2_vec4z_s *vb, mpz_srcptr sb, const struct cs2_vec4z_s *vc, mpz_srcptr sc, const struct cs2_vec4z_s *vd, mpz_srcptr sd, const struct cs2_vec4z_s *ve, mpz_srcptr se)
 {
     mpz_t r, t;
     mpz_init(r);
@@ -218,7 +218,7 @@ void cs2_vec4x_mad5(struct cs2_vec4x_s *v, const struct cs2_vec4x_s *va, mpz_src
     mpz_clear(t);
 }
 
-void cs2_vec4x_dot(mpz_ptr s, const struct cs2_vec4x_s *va, const struct cs2_vec4x_s *vb)
+void cs2_vec4z_dot(mpz_ptr s, const struct cs2_vec4z_s *va, const struct cs2_vec4z_s *vb)
 {
     mpz_t r, t;
     mpz_init(r);
@@ -234,19 +234,19 @@ void cs2_vec4x_dot(mpz_ptr s, const struct cs2_vec4x_s *va, const struct cs2_vec
     mpz_clear(t);
 }
 
-void cs2_vec4x_sqlen(mpz_ptr s, const struct cs2_vec4x_s *v)
+void cs2_vec4z_sqlen(mpz_ptr s, const struct cs2_vec4z_s *v)
 {
-    cs2_vec4x_dot(s, v, v);
+    cs2_vec4z_dot(s, v, v);
 }
 
-void cs2_vec4x_tr(mpz_ptr s, const struct cs2_vec4x_s *v)
+void cs2_vec4z_tr(mpz_ptr s, const struct cs2_vec4z_s *v)
 {
     mpz_add(s, v->x, v->y);
     mpz_add(s, s, v->z);
     mpz_add(s, s, v->w);
 }
 
-void cs2_vec4x_from_pin3x(struct cs2_vec4x_s *v, const struct cs2_pin3x_s *p)
+void cs2_vec4z_from_pin3z(struct cs2_vec4z_s *v, const struct cs2_pin3z_s *p)
 {
     mpz_set(v->x, p->p12);
     mpz_set(v->y, p->p23);

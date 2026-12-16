@@ -22,24 +22,34 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/plane3x.h"
-#include "cs2/vec3x.h"
+#ifndef CS2_MAT33Z_H
+#define CS2_MAT33Z_H
+
+#include "defs.h"
+#include "vec3z.h"
 #include <gmp.h>
 
-void cs2_plane3x_init(struct cs2_plane3x_s *p)
-{
-    cs2_vec3x_init(&p->n);
-    mpz_init(p->d);
-}
+CS2_API_BEGIN
 
-void cs2_plane3x_clear(struct cs2_plane3x_s *p)
+/**
+ * Exact 3x3 integer matrix backed by GMP mpz_t integers in row-major
+ * layout (e00..e22), used for exact 3D linear transformations.
+ */
+struct cs2_mat33z_s
 {
-    cs2_vec3x_clear(&p->n);
-    mpz_clear(p->d);
-}
+    mpz_t e00, e01, e02;
+    mpz_t e10, e11, e12;
+    mpz_t e20, e21, e22;
+};
 
-void cs2_plane3x_pops(mpz_ptr s, struct cs2_plane3x_s *p, struct cs2_vec3x_s *vp)
-{
-    cs2_vec3x_dot(s, &p->n, vp);
-    mpz_add(s, s, p->d);
-}
+CS2_API void cs2_mat33z_init(struct cs2_mat33z_s *m);
+CS2_API void cs2_mat33z_clear(struct cs2_mat33z_s *m);
+
+CS2_API void cs2_mat33z_zero(struct cs2_mat33z_s *m);
+CS2_API void cs2_mat33z_identity(struct cs2_mat33z_s *m);
+
+CS2_API void cs2_mat33z_transform(struct cs2_vec3z_s *v, const struct cs2_mat33z_s *ma, const struct cs2_vec3z_s *va);
+
+CS2_API_END
+
+#endif /* CS2_MAT33Z_H */

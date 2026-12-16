@@ -22,13 +22,13 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/spin3x.h"
-#include "cs2/pin3x.h"
+#include "cs2/spin3z.h"
+#include "cs2/pin3z.h"
 #include "cs2/spin3f.h"
 #include "cs2/assert.h"
 #include <gmp.h>
 
-void cs2_spin3x_init(struct cs2_spin3x_s *s)
+void cs2_spin3z_init(struct cs2_spin3z_s *s)
 {
     mpz_init(s->s12_sq);
     mpz_init(s->s23_sq);
@@ -41,7 +41,7 @@ void cs2_spin3x_init(struct cs2_spin3x_s *s)
     s->s0_sgn = 0;
 }
 
-void cs2_spin3x_clear(struct cs2_spin3x_s *s)
+void cs2_spin3z_clear(struct cs2_spin3z_s *s)
 {
     mpz_clear(s->s12_sq);
     mpz_clear(s->s23_sq);
@@ -50,7 +50,7 @@ void cs2_spin3x_clear(struct cs2_spin3x_s *s)
     mpz_clear(s->sqlen);
 }
 
-void cs2_spin3x_copy(struct cs2_spin3x_s *s, const struct cs2_spin3x_s *sa)
+void cs2_spin3z_copy(struct cs2_spin3z_s *s, const struct cs2_spin3z_s *sa)
 {
     mpz_set(s->s12_sq, sa->s12_sq);
     mpz_set(s->s23_sq, sa->s23_sq);
@@ -63,7 +63,7 @@ void cs2_spin3x_copy(struct cs2_spin3x_s *s, const struct cs2_spin3x_s *sa)
     s->s0_sgn = sa->s0_sgn;
 }
 
-void cs2_spin3x_from_pin3x(struct cs2_spin3x_s *s, const struct cs2_pin3x_s *p)
+void cs2_spin3z_from_pin3z(struct cs2_spin3z_s *s, const struct cs2_pin3z_s *p)
 {
     mpz_mul(s->s12_sq, p->p12, p->p12);
     mpz_mul(s->s23_sq, p->p23, p->p23);
@@ -81,7 +81,7 @@ void cs2_spin3x_from_pin3x(struct cs2_spin3x_s *s, const struct cs2_pin3x_s *p)
     s->s0_sgn = mpz_sgn(p->p0);
 }
 
-static void _cs2_spin3x_comp_to_mpf(mpf_ptr out, mpz_srcptr num_sq, int sgn, mpf_srcptr inv_len, mp_bitcnt_t prec)
+static void _cs2_spin3z_comp_to_mpf(mpf_ptr out, mpz_srcptr num_sq, int sgn, mpf_srcptr inv_len, mp_bitcnt_t prec)
 {
     mpf_t fn;
 
@@ -100,7 +100,7 @@ static void _cs2_spin3x_comp_to_mpf(mpf_ptr out, mpz_srcptr num_sq, int sgn, mpf
     mpf_clear(fn);
 }
 
-void cs2_spin3x_to_mpf(mpf_ptr s12, mpf_ptr s23, mpf_ptr s31, mpf_ptr s0, const struct cs2_spin3x_s *s, mp_bitcnt_t prec)
+void cs2_spin3z_to_mpf(mpf_ptr s12, mpf_ptr s23, mpf_ptr s31, mpf_ptr s0, const struct cs2_spin3z_s *s, mp_bitcnt_t prec)
 {
     mpf_t fsq, flen, inv_len;
     mp_bitcnt_t wprec = prec + 64;
@@ -113,17 +113,17 @@ void cs2_spin3x_to_mpf(mpf_ptr s12, mpf_ptr s23, mpf_ptr s31, mpf_ptr s0, const 
     mpf_sqrt(flen, fsq);
     mpf_ui_div(inv_len, 1, flen);
 
-    _cs2_spin3x_comp_to_mpf(s12, s->s12_sq, s->s12_sgn, inv_len, wprec);
-    _cs2_spin3x_comp_to_mpf(s23, s->s23_sq, s->s23_sgn, inv_len, wprec);
-    _cs2_spin3x_comp_to_mpf(s31, s->s31_sq, s->s31_sgn, inv_len, wprec);
-    _cs2_spin3x_comp_to_mpf(s0,  s->s0_sq,  s->s0_sgn,  inv_len, wprec);
+    _cs2_spin3z_comp_to_mpf(s12, s->s12_sq, s->s12_sgn, inv_len, wprec);
+    _cs2_spin3z_comp_to_mpf(s23, s->s23_sq, s->s23_sgn, inv_len, wprec);
+    _cs2_spin3z_comp_to_mpf(s31, s->s31_sq, s->s31_sgn, inv_len, wprec);
+    _cs2_spin3z_comp_to_mpf(s0,  s->s0_sq,  s->s0_sgn,  inv_len, wprec);
 
     mpf_clear(fsq);
     mpf_clear(flen);
     mpf_clear(inv_len);
 }
 
-void cs2_spin3x_to_spin3f(struct cs2_spin3f_s *out, const struct cs2_spin3x_s *s)
+void cs2_spin3z_to_spin3f(struct cs2_spin3f_s *out, const struct cs2_spin3z_s *s)
 {
     mpf_t s12, s23, s31, s0;
     mpf_init2(s12, 128);
@@ -131,7 +131,7 @@ void cs2_spin3x_to_spin3f(struct cs2_spin3f_s *out, const struct cs2_spin3x_s *s
     mpf_init2(s31, 128);
     mpf_init2(s0,  128);
 
-    cs2_spin3x_to_mpf(s12, s23, s31, s0, s, 64);
+    cs2_spin3z_to_mpf(s12, s23, s31, s0, s, 64);
     cs2_spin3f_set(out, mpf_get_d(s12), mpf_get_d(s23), mpf_get_d(s31), mpf_get_d(s0));
 
     mpf_clear(s12);

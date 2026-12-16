@@ -22,21 +22,29 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/preds3x.h"
-#include "cs2/vec3x.h"
+#ifndef CS2_PREDH3Z_H
+#define CS2_PREDH3Z_H
 
-void cs2_preds3x_init(struct cs2_preds3x_s *ps)
-{
-    cs2_vec3x_init(&ps->k);
-    cs2_vec3x_init(&ps->l);
-    cs2_vec3x_init(&ps->a);
-    cs2_vec3x_init(&ps->b);
-}
+#include "defs.h"
+#include "vec3z.h"
+#include "plane3z.h"
 
-void cs2_preds3x_clear(struct cs2_preds3x_s *ps)
+CS2_API_BEGIN
+
+/**
+ * half-space predicate:
+ *
+ *    P.N * Rot(B) + P.d
+ */
+struct cs2_predh3z_s
 {
-    cs2_vec3x_clear(&ps->k);
-    cs2_vec3x_clear(&ps->l);
-    cs2_vec3x_clear(&ps->a);
-    cs2_vec3x_clear(&ps->b);
-}
+    struct cs2_vec3z_s b;
+    struct cs2_plane3z_s p;
+};
+
+CS2_API void cs2_predh3z_init(struct cs2_predh3z_s *ph);
+CS2_API void cs2_predh3z_clear(struct cs2_predh3z_s *ph);
+
+CS2_API_END
+
+#endif /* CS2_PREDH3Z_H */

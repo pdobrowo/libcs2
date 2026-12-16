@@ -22,11 +22,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#ifndef CS2_MAT44X_H
-#define CS2_MAT44X_H
+#ifndef CS2_MAT44Z_H
+#define CS2_MAT44Z_H
 
 #include "defs.h"
-#include "vec4x.h"
+#include "vec4z.h"
 #include <gmp.h>
 
 CS2_API_BEGIN
@@ -35,7 +35,7 @@ CS2_API_BEGIN
  * Exact 4x4 integer matrix backed by GMP mpz_t integers in row-major
  * layout (e00..e33), used for exact 4D linear and spin-quadric transforms.
  */
-struct cs2_mat44x_s
+struct cs2_mat44z_s
 {
     mpz_t e00, e01, e02, e03;
     mpz_t e10, e11, e12, e13;
@@ -43,14 +43,14 @@ struct cs2_mat44x_s
     mpz_t e30, e31, e32, e33;
 };
 
-CS2_API void cs2_mat44x_init(struct cs2_mat44x_s *m);
-CS2_API void cs2_mat44x_clear(struct cs2_mat44x_s *m);
+CS2_API void cs2_mat44z_init(struct cs2_mat44z_s *m);
+CS2_API void cs2_mat44z_clear(struct cs2_mat44z_s *m);
 
-CS2_API void cs2_mat44x_zero(struct cs2_mat44x_s *m);
-CS2_API void cs2_mat44x_identity(struct cs2_mat44x_s *m);
+CS2_API void cs2_mat44z_zero(struct cs2_mat44z_s *m);
+CS2_API void cs2_mat44z_identity(struct cs2_mat44z_s *m);
 
-CS2_API void cs2_mat44x_transform(struct cs2_vec4x_s *v, const struct cs2_mat44x_s *ma, const struct cs2_vec4x_s *va);
+CS2_API void cs2_mat44z_transform(struct cs2_vec4z_s *v, const struct cs2_mat44z_s *ma, const struct cs2_vec4z_s *va);
 
 CS2_API_END
 
-#endif /* CS2_MAT44X_H */
+#endif /* CS2_MAT44Z_H */
