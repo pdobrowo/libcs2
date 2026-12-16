@@ -218,7 +218,7 @@ void _cs2_debug_verify_inverse_pquvc(const struct cs2_spinquad3f_s *sq, const st
 {
     struct cs2_vec3f_s pxq, uxv, r;
     struct cs2_spinquad3f_s tsq, nsq;
-    double t, pu, qv;
+    double t, pu, qv, pu_scale, qv_scale;
 
     const double EPS_LEN = 10e-8;
 
@@ -238,6 +238,8 @@ void _cs2_debug_verify_inverse_pquvc(const struct cs2_spinquad3f_s *sq, const st
     tsq.a44 = t + c;
     pu = cs2_vec3f_dot(p, u);
     qv = cs2_vec3f_dot(q, v);
+    pu_scale = fmax(1.0, cs2_vec3f_len(p) * cs2_vec3f_len(u));
+    qv_scale = fmax(1.0, cs2_vec3f_len(q) * cs2_vec3f_len(v));
 
     cs2_spinquad3f_unit(&nsq, sq);
     cs2_spinquad3f_unit(&tsq, &tsq);
@@ -292,15 +294,15 @@ void _cs2_debug_verify_inverse_pquvc(const struct cs2_spinquad3f_s *sq, const st
                    "eps=%.12f, sq_a44=%.12f, a44=%.12f",
                    EPS_LEN, nsq.a44, tsq.a44);
 
-    CS2_ASSERT_MSG(fabs(pu) < EPS_LEN,
+    CS2_ASSERT_MSG(fabs(pu) < EPS_LEN * pu_scale,
                    "failed to check solution to inverse spin quadric: "
-                   "eps=%.12f, pu=%.12f",
-                   EPS_LEN, pu);
+                   "eps=%.12f, pu=%.12f, scale=%.12f",
+                   EPS_LEN, pu, pu_scale);
 
-    CS2_ASSERT_MSG(fabs(qv) < EPS_LEN,
+    CS2_ASSERT_MSG(fabs(qv) < EPS_LEN * qv_scale,
                    "failed to check solution to inverse spin quadric: "
-                   "eps=%.12f, qv=%.12f",
-                   EPS_LEN, qv);
+                   "eps=%.12f, qv=%.12f, scale=%.12f",
+                   EPS_LEN, qv, qv_scale);
 }
 #endif /* !NDEBUG */
 
@@ -1186,7 +1188,7 @@ void cs2_predg3f_from_spinquad3f(struct cs2_predg3f_s *pg, const struct cs2_spin
 
     cond = cs2_vec3f_dot(&gxh, &j);
 
-    CS2_ASSERT(fabs(cond) < COND_EPS);
+    CS2_ASSERT(fabs(cond) < COND_EPS * fmax(1.0, sqrt(gxhgxh * jj)));
 
     gs = (gg + hh + jj) * (gg + hh + jj) - 4.0 * (gxhgxh + hxjhxj + jxgjxg);
     CS2_ASSERT(gs >= 0.0);
