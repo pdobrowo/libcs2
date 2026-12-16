@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "cs2/pin3x.h"
+#include <gmp.h>
 
 void cs2_pin3x_init(struct cs2_pin3x_s *p)
 {
@@ -54,4 +55,129 @@ void cs2_pin3x_set_si(struct cs2_pin3x_s *p, long p12, long p23, long p31, long 
     mpz_set_si(p->p23, p23);
     mpz_set_si(p->p31, p31);
     mpz_set_si(p->p0, p0);
+}
+
+void cs2_pin3x_zero(struct cs2_pin3x_s *p)
+{
+    mpz_set_si(p->p12, 0);
+    mpz_set_si(p->p23, 0);
+    mpz_set_si(p->p31, 0);
+    mpz_set_si(p->p0, 0);
+}
+
+void cs2_pin3x_copy(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa)
+{
+    mpz_set(p->p12, pa->p12);
+    mpz_set(p->p23, pa->p23);
+    mpz_set(p->p31, pa->p31);
+    mpz_set(p->p0, pa->p0);
+}
+
+void cs2_pin3x_mul(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa)
+{
+    mpz_mul(p->p12, pa->p12, sa);
+    mpz_mul(p->p23, pa->p23, sa);
+    mpz_mul(p->p31, pa->p31, sa);
+    mpz_mul(p->p0, pa->p0, sa);
+}
+
+void cs2_pin3x_mad2(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa, const struct cs2_pin3x_s *pb, mpz_srcptr sb)
+{
+    mpz_t r, t;
+    mpz_init(r);
+    mpz_init(t);
+    mpz_mul(r, pa->p12, sa);
+    mpz_mul(t, pb->p12, sb);
+    mpz_add(p->p12, r, t);
+    mpz_mul(r, pa->p23, sa);
+    mpz_mul(t, pb->p23, sb);
+    mpz_add(p->p23, r, t);
+    mpz_mul(r, pa->p31, sa);
+    mpz_mul(t, pb->p31, sb);
+    mpz_add(p->p31, r, t);
+    mpz_mul(r, pa->p0, sa);
+    mpz_mul(t, pb->p0, sb);
+    mpz_add(p->p0, r, t);
+    mpz_clear(r);
+    mpz_clear(t);
+}
+
+void cs2_pin3x_mad3(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa, const struct cs2_pin3x_s *pb, mpz_srcptr sb, const struct cs2_pin3x_s *pc, mpz_srcptr sc)
+{
+    mpz_t r, t;
+    mpz_init(r);
+    mpz_init(t);
+    mpz_mul(r, pa->p12, sa);
+    mpz_mul(t, pb->p12, sb);
+    mpz_add(r, r, t);
+    mpz_mul(t, pc->p12, sc);
+    mpz_add(p->p12, r, t);
+    mpz_mul(r, pa->p23, sa);
+    mpz_mul(t, pb->p23, sb);
+    mpz_add(r, r, t);
+    mpz_mul(t, pc->p23, sc);
+    mpz_add(p->p23, r, t);
+    mpz_mul(r, pa->p31, sa);
+    mpz_mul(t, pb->p31, sb);
+    mpz_add(r, r, t);
+    mpz_mul(t, pc->p31, sc);
+    mpz_add(p->p31, r, t);
+    mpz_mul(r, pa->p0, sa);
+    mpz_mul(t, pb->p0, sb);
+    mpz_add(r, r, t);
+    mpz_mul(t, pc->p0, sc);
+    mpz_add(p->p0, r, t);
+    mpz_clear(r);
+    mpz_clear(t);
+}
+
+void cs2_pin3x_mad4(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa, const struct cs2_pin3x_s *pb, mpz_srcptr sb, const struct cs2_pin3x_s *pc, mpz_srcptr sc, const struct cs2_pin3x_s *pd, mpz_srcptr sd)
+{
+    mpz_t r, t;
+    mpz_init(r);
+    mpz_init(t);
+    mpz_mul(r, pa->p12, sa);
+    mpz_mul(t, pb->p12, sb);
+    mpz_add(r, r, t);
+    mpz_mul(t, pc->p12, sc);
+    mpz_add(r, r, t);
+    mpz_mul(t, pd->p12, sd);
+    mpz_add(p->p12, r, t);
+    mpz_mul(r, pa->p23, sa);
+    mpz_mul(t, pb->p23, sb);
+    mpz_add(r, r, t);
+    mpz_mul(t, pc->p23, sc);
+    mpz_add(r, r, t);
+    mpz_mul(t, pd->p23, sd);
+    mpz_add(p->p23, r, t);
+    mpz_mul(r, pa->p31, sa);
+    mpz_mul(t, pb->p31, sb);
+    mpz_add(r, r, t);
+    mpz_mul(t, pc->p31, sc);
+    mpz_add(r, r, t);
+    mpz_mul(t, pd->p31, sd);
+    mpz_add(p->p31, r, t);
+    mpz_mul(r, pa->p0, sa);
+    mpz_mul(t, pb->p0, sb);
+    mpz_add(r, r, t);
+    mpz_mul(t, pc->p0, sc);
+    mpz_add(r, r, t);
+    mpz_mul(t, pd->p0, sd);
+    mpz_add(p->p0, r, t);
+    mpz_clear(r);
+    mpz_clear(t);
+}
+
+void cs2_pin3x_sqlen(mpz_ptr s, const struct cs2_pin3x_s *p)
+{
+    mpz_t t;
+    mpz_init(t);
+    mpz_mul(s, p->p12, p->p12);
+    mpz_mul(t, p->p23, p->p23);
+    mpz_add(s, s, t);
+    mpz_mul(t, p->p31, p->p31);
+    mpz_add(s, s, t);
+    mpz_mul(t, p->p0, p->p0);
+    mpz_add(s, s, t);
+    mpz_clear(t);
 }

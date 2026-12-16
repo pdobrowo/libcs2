@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "cs2/predg3f.h"
+#include "cs2/vec3f.h"
 #include "cs2/rand.h"
 #include "cs2/spin3f.h"
 #include "cs2/spinquad3f.h"

@@ -23,9 +23,10 @@
  * SOFTWARE.
  */
 #include "cs2/beziertreeqq4f.h"
+#include "cs2/bezierqq4f.h"
 #include "cs2/mem.h"
+#include "cs2/assert.h"
 #include <stddef.h>
-#include <cs2/assert.h>
 
 static void _cs2_beziertreenodeqq4f_eval(struct cs2_beziertreenodeqq4f_s *n)
 {

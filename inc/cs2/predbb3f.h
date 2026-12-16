@@ -26,7 +26,6 @@
 #define CS2_PREDBB3F_H
 
 #include "defs.h"
-#include "vec3f.h"
 
 CS2_API_BEGIN
 

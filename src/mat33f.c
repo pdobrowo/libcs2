@@ -23,8 +23,8 @@
  * SOFTWARE.
  */
 #include "cs2/mat33f.h"
+#include "cs2/vec3f.h"
 #include "cs2/assert.h"
-#include <stddef.h>
 
 void cs2_mat33f_zero(struct cs2_mat33f_s *m)
 {

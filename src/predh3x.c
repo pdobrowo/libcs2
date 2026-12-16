@@ -23,6 +23,8 @@
  * SOFTWARE.
  */
 #include "cs2/predh3x.h"
+#include "cs2/vec3x.h"
+#include "cs2/plane3x.h"
 
 void cs2_predh3x_init(struct cs2_predh3x_s *ph)
 {

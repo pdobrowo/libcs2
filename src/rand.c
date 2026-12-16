@@ -23,7 +23,9 @@
  * SOFTWARE.
  */
 #include "cs2/rand.h"
+#include "cs2/vec3f.h"
 #include "cs2/timer.h"
+#include <stdint.h>
 #include <unistd.h>
 
 static uint64_t _cs2_xorshift128plus(struct cs2_rand_s *r)

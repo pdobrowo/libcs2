@@ -22,7 +22,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "cs2/vec3f.h"
+#include "cs2/vec4f.h"
+#include "cs2/spin3f.h"
 #include "cs2/predg3f.h"
 #include "cs2/beziertreeqq4f.h"
 #include "cs2/timer.h"

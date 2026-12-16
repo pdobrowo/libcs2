@@ -23,7 +23,9 @@
  * SOFTWARE.
  */
 #include "cs2/hull4f.h"
+#include "cs2/vec4f.h"
 #include "test/test.h"
+#include <stddef.h>
 #include <math.h>
 
 #define EPS (10e-8)

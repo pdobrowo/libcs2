@@ -23,7 +23,6 @@
  * SOFTWARE.
  */
 #include "test/test.h"
-#include <stdio.h>
 
 struct test_suite_s *test_suites_registry = 0;
 

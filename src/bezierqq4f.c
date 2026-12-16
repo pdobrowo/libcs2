@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "cs2/bezierqq4f.h"
+#include "cs2/vec4f.h"
 #include "cs2/hull4f.h"
 
 static void _cs2_bezierqq4f_calc_hull(struct cs2_bezierqq4f_s *b)

@@ -30,6 +30,7 @@
 #include "preds3x.h"
 #include "predg3x.h"
 #include "pin3x.h"
+#include <gmp.h>
 
 CS2_API_BEGIN
 

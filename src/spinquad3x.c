@@ -24,6 +24,11 @@
  */
 #include "cs2/spinquad3x.h"
 #include "cs2/vec3x.h"
+#include "cs2/predh3x.h"
+#include "cs2/preds3x.h"
+#include "cs2/predg3x.h"
+#include "cs2/pin3x.h"
+#include <gmp.h>
 
 void cs2_spinquad3x_init(struct cs2_spinquad3x_s *sq)
 {
@@ -56,15 +61,19 @@ void cs2_spinquad3x_clear(struct cs2_spinquad3x_s *sq)
 void cs2_spinquad3x_from_predh3x(struct cs2_spinquad3x_s *sq, const struct cs2_predh3x_s *ph)
 {
     struct cs2_predg3x_s g;
+    cs2_predg3x_init(&g);
     cs2_predg3x_from_predh3x(&g, ph);
     cs2_spinquad3x_from_predg3x(sq, &g);
+    cs2_predg3x_clear(&g);
 }
 
 void cs2_spinquad3x_from_preds3x(struct cs2_spinquad3x_s *sq, const struct cs2_preds3x_s *ps)
 {
     struct cs2_predg3x_s g;
+    cs2_predg3x_init(&g);
     cs2_predg3x_from_preds3x(&g, ps);
     cs2_spinquad3x_from_predg3x(sq, &g);
+    cs2_predg3x_clear(&g);
 }
 
 void cs2_spinquad3x_from_predg3x(struct cs2_spinquad3x_s *sq, const struct cs2_predg3x_s *pg)

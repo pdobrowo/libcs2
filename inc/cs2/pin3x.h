@@ -40,6 +40,15 @@ CS2_API void cs2_pin3x_clear(struct cs2_pin3x_s *p);
 
 CS2_API void cs2_pin3x_set(struct cs2_pin3x_s *p, mpz_srcptr p12, mpz_srcptr p23, mpz_srcptr p31, mpz_srcptr p0);
 CS2_API void cs2_pin3x_set_si(struct cs2_pin3x_s *p, long p12, long p23, long p31, long p0);
+CS2_API void cs2_pin3x_zero(struct cs2_pin3x_s *p);
+CS2_API void cs2_pin3x_copy(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa);
+
+CS2_API void cs2_pin3x_mul(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa);
+CS2_API void cs2_pin3x_mad2(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa, const struct cs2_pin3x_s *pb, mpz_srcptr sb);
+CS2_API void cs2_pin3x_mad3(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa, const struct cs2_pin3x_s *pb, mpz_srcptr sb, const struct cs2_pin3x_s *pc, mpz_srcptr sc);
+CS2_API void cs2_pin3x_mad4(struct cs2_pin3x_s *p, const struct cs2_pin3x_s *pa, mpz_srcptr sa, const struct cs2_pin3x_s *pb, mpz_srcptr sb, const struct cs2_pin3x_s *pc, mpz_srcptr sc, const struct cs2_pin3x_s *pd, mpz_srcptr sd);
+
+CS2_API void cs2_pin3x_sqlen(mpz_ptr s, const struct cs2_pin3x_s *p);
 
 CS2_API_END
 

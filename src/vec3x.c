@@ -23,7 +23,8 @@
  * SOFTWARE.
  */
 #include "cs2/vec3x.h"
-#include "cs2/assert.h"
+#include "cs2/pin3x.h"
+#include <gmp.h>
 
 void cs2_vec3x_init(struct cs2_vec3x_s *v)
 {
@@ -235,18 +236,26 @@ void cs2_vec3x_dot(mpz_ptr s, const struct cs2_vec3x_s *va, const struct cs2_vec
 
 void cs2_vec3x_cross(struct cs2_vec3x_s *v, const struct cs2_vec3x_s *va, const struct cs2_vec3x_s *vb)
 {
-    CS2_ASSERT(va != vb);
-    mpz_t t;
+    mpz_t x, y, z, t;
+    mpz_init(x);
+    mpz_init(y);
+    mpz_init(z);
     mpz_init(t);
-    mpz_mul(v->x, va->y, vb->z);
+    mpz_mul(x, va->y, vb->z);
     mpz_mul(t, va->z, vb->y);
-    mpz_sub(v->x, v->x, t);
-    mpz_mul(v->y, va->z, vb->x);
+    mpz_sub(x, x, t);
+    mpz_mul(y, va->z, vb->x);
     mpz_mul(t, va->x, vb->z);
-    mpz_sub(v->y, v->y, t);
-    mpz_mul(v->z, va->x, vb->y);
+    mpz_sub(y, y, t);
+    mpz_mul(z, va->x, vb->y);
     mpz_mul(t, va->y, vb->x);
-    mpz_sub(v->z, v->z, t);
+    mpz_sub(z, z, t);
+    mpz_set(v->x, x);
+    mpz_set(v->y, y);
+    mpz_set(v->z, z);
+    mpz_clear(x);
+    mpz_clear(y);
+    mpz_clear(z);
     mpz_clear(t);
 }
 

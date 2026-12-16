@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "test/testpredg3f.h"
+#include "cs2/predg3f.h"
 
 const struct cs2_predg3f_s test_predg3f_an_empty_set = {
     { 0.0, 0.0, 0.0 },

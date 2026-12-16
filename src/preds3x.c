@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "cs2/preds3x.h"
+#include "cs2/vec3x.h"
 
 void cs2_preds3x_init(struct cs2_preds3x_s *ps)
 {

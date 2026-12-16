@@ -23,13 +23,16 @@
  * SOFTWARE.
  */
 #include "cs2/hull4f.h"
+#include "cs2/vec4f.h"
+#include "cs2/plane4f.h"
 #include "cs2/mem.h"
 #include "cs2/fmt.h"
 #include "cs2/assert.h"
 #include "libqhull_r/qhull_ra.h"
 #include <setjmp.h>
-#include <cs2/assert.h>
+#include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 static int _cs2_hull4f_sep(const struct cs2_hull4f_s *h, const struct cs2_plane4f_s *p)
 {

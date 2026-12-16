@@ -23,8 +23,11 @@
  * SOFTWARE.
  */
 #include "cs2/vec4f.h"
+#include "cs2/pin3f.h"
 #include "cs2/fmt.h"
 #include "cs2/assert.h"
+#include <stddef.h>
+#include <stdio.h>
 #include <math.h>
 
 void cs2_vec4f_set(struct cs2_vec4f_s *v, double x, double y, double z, double w)

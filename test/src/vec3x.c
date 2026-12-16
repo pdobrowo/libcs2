@@ -23,8 +23,9 @@
  * SOFTWARE.
  */
 #include "cs2/vec3x.h"
+#include "cs2/pin3x.h"
 #include "test/test.h"
-#include <math.h>
+#include <gmp.h>
 
 struct ctx
 {

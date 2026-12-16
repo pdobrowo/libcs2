@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "cs2/pin3f.h"
+#include "cs2/vec3f.h"
 #include <math.h>
 
 const struct cs2_pin3f_s CS2_PIN3F_ZERO = { 0.0, 0.0, 0.0, 0.0 };
