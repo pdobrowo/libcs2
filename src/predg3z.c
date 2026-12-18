@@ -35,24 +35,37 @@
 
 static void _cs2_calc_r(struct cs2_vec3z_s *r, const struct cs2_vec3z_s *v)
 {
+    mpz_t tx, ty, tz;
+    mpz_init(tx);
+    mpz_init(ty);
+    mpz_init(tz);
+
     if (mpz_sgn(v->x))
     {
-        /* take x-y plane */
-        cs2_vec3z_set(r, v->y, v->x, v->z);
-        mpz_neg(r->x, r->x);
+        /* take x-y plane: (-vy, vx, 0) */
+        mpz_neg(tx, v->y);
+        mpz_set(ty, v->x);
+        mpz_set_si(tz, 0);
     }
     else if (mpz_sgn(v->y))
     {
-        /* take y-z plane */
-        cs2_vec3z_set(r, v->x, v->z, v->y);
-        mpz_neg(r->y, r->y);
+        /* take y-z plane: (0, -vz, vy) */
+        mpz_set_si(tx, 0);
+        mpz_neg(ty, v->z);
+        mpz_set(tz, v->y);
     }
     else
     {
-        /* take z-x plane */
-        cs2_vec3z_set(r, v->z, v->y, v->x);
-        mpz_neg(r->z, r->z);
+        /* take z-x plane: (vz, 0, -vx) */
+        mpz_set(tx, v->z);
+        mpz_set_si(ty, 0);
+        mpz_neg(tz, v->x);
     }
+
+    cs2_vec3z_set(r, tx, ty, tz);
+    mpz_clear(tx);
+    mpz_clear(ty);
+    mpz_clear(tz);
 }
 
 void cs2_predg3z_init(struct cs2_predg3z_s *g)
