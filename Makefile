@@ -7,24 +7,21 @@ dep:
 
 debug: dep
 	$(CURDIR)/scripts/make_debug.sh
-	$(MAKE) -C test debug
-	$(MAKE) -C example debug
+	$(MAKE) -C example/vis debug
 
 release: dep
 	$(CURDIR)/scripts/make_release.sh
-	$(MAKE) -C test release
-	$(MAKE) -C example release
+	$(MAKE) -C example/vis release
 
 clean:
 	$(CURDIR)/scripts/make_clean.sh
-	$(MAKE) -C test clean
-	$(MAKE) -C example clean
+	$(MAKE) -C example/vis clean
 
 plugin:
 	$(MAKE) -C plugin
 
 test:
-	$(MAKE) -C test
+	ctest --test-dir .build --output-on-failure
 
 example:
-	$(MAKE) -C example
+	$(MAKE) -C example/vis
