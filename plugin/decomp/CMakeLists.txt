@@ -2,7 +2,7 @@
  # CS2 library
  # plugin: decomp
  #
- # Copyright 2015 Przemyslaw Dobrowolski <przemyslaw.dobrowolski@xtb.com>
+ # Copyright (c) 2015-2026 Przemysław Dobrowolski
  #
  ##
 cmake_minimum_required(VERSION 3.16...4.0)
