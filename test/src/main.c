@@ -64,11 +64,10 @@ static struct CMUnitTest *test_suite_fill_tests_cases(struct test_suite_s *test_
 
     while (test_case)
     {
-        char *name = CS2_MEM_MALLOC_N(char, strlen(test_suite->name) + 2 + strlen(test_case->name) + 1);
+        size_t name_len = strlen(test_suite->name) + 2 + strlen(test_case->name) + 1;
+        char *name = CS2_MEM_MALLOC_N(char, name_len);
 
-        strcpy(name, test_suite->name);
-        strcat(name, "::");
-        strcat(name, test_case->name);
+        snprintf(name, name_len, "%s::%s", test_suite->name, test_case->name);
 
         cm_tests->name = name;
         cm_tests->test_func = test_case->proc;
@@ -114,7 +113,7 @@ static void cm_tests_free(struct CMUnitTest *cm_tests)
 
 int invalid_usage(const char *msg)
 {
-    printf("error: %s'n", msg);
+    printf("error: %s\n", msg);
     printf("usage is:\n");
     printf("unittest [output={--stdout, --subunit, --tap, --xml}]\n");
     return EXIT_FAILURE;
