@@ -706,7 +706,7 @@ int cs2_predgnum3z_cmp(const struct cs2_predgctx3z_s *ctx, const struct cs2_pred
 void cs2_predgnum3z_to_mpf(mpf_ptr out, const struct cs2_predgctx3z_s *ctx, const struct cs2_predgnum3z_s *x, mp_bitcnt_t prec)
 {
     mp_bitcnt_t wprec;
-    mpf_t fa, fb, sa, sb, sab, fc, term, acc;
+    mpf_t fa, fb, sa, sb, sab, fc, term, acc, max_term;
 
     if (cs2_predgnum3z_is_zero(ctx, x))
     {
@@ -715,26 +715,56 @@ void cs2_predgnum3z_to_mpf(mpf_ptr out, const struct cs2_predgctx3z_s *ctx, cons
     }
 
     wprec = prec + 128;
-    mpf_init2(fa, wprec); mpf_init2(fb, wprec);
-    mpf_init2(sa, wprec); mpf_init2(sb, wprec); mpf_init2(sab, wprec);
-    mpf_init2(fc, wprec); mpf_init2(term, wprec); mpf_init2(acc, wprec);
+    for (;;)
+    {
+        long exp_max = 0, exp_acc = 0;
 
-    mpf_set_z(fa, ctx->a_sq);
-    mpf_set_z(fb, ctx->b_sq);
-    if (mpf_sgn(fa) > 0) mpf_sqrt(sa, fa); else mpf_set_si(sa, 0);
-    if (mpf_sgn(fb) > 0) mpf_sqrt(sb, fb); else mpf_set_si(sb, 0);
-    mpf_mul(sab, sa, sb);
+        mpf_init2(fa, wprec); mpf_init2(fb, wprec);
+        mpf_init2(sa, wprec); mpf_init2(sb, wprec); mpf_init2(sab, wprec);
+        mpf_init2(fc, wprec); mpf_init2(term, wprec);
+        mpf_init2(acc, wprec); mpf_init2(max_term, wprec);
 
-    mpf_set_z(acc, x->c0);
-    mpf_set_z(fc, x->c1); mpf_mul(term, fc, sa);  mpf_add(acc, acc, term);
-    mpf_set_z(fc, x->c2); mpf_mul(term, fc, sb);  mpf_add(acc, acc, term);
-    mpf_set_z(fc, x->c3); mpf_mul(term, fc, sab); mpf_add(acc, acc, term);
+        mpf_set_z(fa, ctx->a_sq);
+        mpf_set_z(fb, ctx->b_sq);
+        if (mpf_sgn(fa) > 0) mpf_sqrt(sa, fa); else mpf_set_si(sa, 0);
+        if (mpf_sgn(fb) > 0) mpf_sqrt(sb, fb); else mpf_set_si(sb, 0);
+        mpf_mul(sab, sa, sb);
 
-    mpf_set(out, acc);
+        mpf_set_z(acc, x->c0);
+        mpf_abs(max_term, acc);
 
-    mpf_clear(fa); mpf_clear(fb);
-    mpf_clear(sa); mpf_clear(sb); mpf_clear(sab);
-    mpf_clear(fc); mpf_clear(term); mpf_clear(acc);
+        mpf_set_z(fc, x->c1); mpf_mul(term, fc, sa);  mpf_add(acc, acc, term);
+        mpf_abs(term, term); if (mpf_cmp(term, max_term) > 0) mpf_set(max_term, term);
+
+        mpf_set_z(fc, x->c2); mpf_mul(term, fc, sb);  mpf_add(acc, acc, term);
+        mpf_abs(term, term); if (mpf_cmp(term, max_term) > 0) mpf_set(max_term, term);
+
+        mpf_set_z(fc, x->c3); mpf_mul(term, fc, sab); mpf_add(acc, acc, term);
+        mpf_abs(term, term); if (mpf_cmp(term, max_term) > 0) mpf_set(max_term, term);
+
+        if (mpf_sgn(acc) != 0)
+        {
+            mpf_get_d_2exp(&exp_max, max_term);
+            mpf_get_d_2exp(&exp_acc, acc);
+            long lost = (exp_max > exp_acc) ? (exp_max - exp_acc) : 0;
+
+            if (wprec >= (mp_bitcnt_t)lost + prec + 16)
+            {
+                mpf_set(out, acc);
+                mpf_clear(fa); mpf_clear(fb);
+                mpf_clear(sa); mpf_clear(sb); mpf_clear(sab);
+                mpf_clear(fc); mpf_clear(term);
+                mpf_clear(acc); mpf_clear(max_term);
+                return;
+            }
+        }
+
+        mpf_clear(fa); mpf_clear(fb);
+        mpf_clear(sa); mpf_clear(sb); mpf_clear(sab);
+        mpf_clear(fc); mpf_clear(term);
+        mpf_clear(acc); mpf_clear(max_term);
+        wprec *= 2;
+    }
 }
 
 double cs2_predgnum3z_to_double(const struct cs2_predgctx3z_s *ctx, const struct cs2_predgnum3z_s *x)
@@ -1985,6 +2015,16 @@ void cs2_predgpin3z_to_mpf(mpf_ptr s12, mpf_ptr s23, mpf_ptr s31, mpf_ptr s0, co
 {
     mp_bitcnt_t wprec = prec + 128;
     mpf_t acc[4], c_val, w, bx, t, flen, inv_len;
+
+    if (cs2_predgnum3z_sgn(&p->ctx, &p->sqlen) <= 0)
+    {
+        CS2_PANIC_MSG("cannot convert zero-length predgpin3z to mpf");
+        mpf_set_si(s12, 0);
+        mpf_set_si(s23, 0);
+        mpf_set_si(s31, 0);
+        mpf_set_si(s0,  0);
+        return;
+    }
 
     for (int k = 0; k < 4; ++k)
     {
