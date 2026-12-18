@@ -91,6 +91,10 @@ target_link_libraries(cs2_test
         "${CMOCKA_BASE_DIR}/lib/libcmocka.a"
 )
 
+if(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+    target_link_options(cs2_test PRIVATE -fstack-protector-strong)
+endif()
+
 add_test(NAME cs2_test COMMAND cs2_test)
 
 # code coverage
