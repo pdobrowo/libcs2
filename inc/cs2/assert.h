@@ -30,9 +30,9 @@
 CS2_API_BEGIN
 
 CS2_API void cs2_assert(int value, const char *cond, const char *file, int line);
-CS2_API void cs2_assert_msg(int value, const char *cond, const char *file, int line, const char *msg, ...);
-CS2_API void cs2_panic_msg(const char *file, int line, const char *msg, ...);
-CS2_API void cs2_warn_msg(const char *file, int line, const char *msg, ...);
+CS2_API void cs2_assert_msg(int value, const char *cond, const char *file, int line, const char *msg, ...) CS2_PRINTF(5, 6);
+CS2_API void cs2_panic_msg(const char *file, int line, const char *msg, ...) CS2_PRINTF(3, 4);
+CS2_API void cs2_warn_msg(const char *file, int line, const char *msg, ...) CS2_PRINTF(3, 4);
 
 #ifdef NDEBUG
 #define CS2_ASSERT(Cond) do { (void)sizeof(Cond); } while (0)

@@ -63,4 +63,10 @@
 #  define CS2_NORETURN
 #endif
 
+#if defined(__GNUC__) || defined(__clang__)
+#  define CS2_PRINTF(fmt, args) __attribute__((format(printf, fmt, args)))
+#else
+#  define CS2_PRINTF(fmt, args)
+#endif
+
 #endif /* CS2_DEFS_H */
