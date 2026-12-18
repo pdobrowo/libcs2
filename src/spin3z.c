@@ -73,7 +73,8 @@ void cs2_spin3z_from_pin3z(struct cs2_spin3z_s *s, const struct cs2_pin3z_s *p)
     mpz_add(s->sqlen, s->s12_sq, s->s23_sq);
     mpz_add(s->sqlen, s->sqlen, s->s31_sq);
     mpz_add(s->sqlen, s->sqlen, s->s0_sq);
-    CS2_ASSERT_MSG(mpz_sgn(s->sqlen) > 0, "cannot normalize zero pinor");
+    if (mpz_sgn(s->sqlen) <= 0)
+        CS2_PANIC_MSG("cannot normalize zero pinor");
 
     s->s12_sgn = mpz_sgn(p->p12);
     s->s23_sgn = mpz_sgn(p->p23);
@@ -91,7 +92,7 @@ static void _cs2_spin3z_comp_to_mpf(mpf_ptr out, mpz_srcptr num_sq, int sgn, mpf
         return;
     }
 
-    mpf_init2(fn, prec + 64);
+    mpf_init2(fn, prec);
     mpf_set_z(fn, num_sq);
     mpf_sqrt(fn, fn);
     mpf_mul(out, fn, inv_len);
@@ -104,6 +105,16 @@ void cs2_spin3z_to_mpf(mpf_ptr s12, mpf_ptr s23, mpf_ptr s31, mpf_ptr s0, const 
 {
     mpf_t fsq, flen, inv_len;
     mp_bitcnt_t wprec = prec + 64;
+
+    if (mpz_sgn(s->sqlen) <= 0)
+    {
+        CS2_PANIC_MSG("cannot convert zero-length spin3z to mpf");
+        mpf_set_si(s12, 0);
+        mpf_set_si(s23, 0);
+        mpf_set_si(s31, 0);
+        mpf_set_si(s0,  0);
+        return;
+    }
 
     mpf_init2(fsq, wprec);
     mpf_init2(flen, wprec);
