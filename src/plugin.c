@@ -32,7 +32,6 @@
 #define PLUGIN_MAXPATH 1024
 
 static char g_ldpath[PLUGIN_MAXPATH] = "";
-static size_t g_ldpathlen = 0;
 
 int cs2_plugin_ldpath(const char *p)
 {
@@ -42,7 +41,6 @@ int cs2_plugin_ldpath(const char *p)
         return -1;
 
     memcpy(g_ldpath, p, l + 1);
-    g_ldpathlen = l;
 
     return 0;
 }

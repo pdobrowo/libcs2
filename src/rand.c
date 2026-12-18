@@ -61,7 +61,7 @@ int cs2_rand_1i(struct cs2_rand_s *r)
 
 int cs2_rand_u1i(struct cs2_rand_s *r, int min, int max)
 {
-    return min + (double)_cs2_xorshift128plus(r) * (max - min) / UINT64_MAX; // fixme: overflow possble
+    return min + (double)_cs2_xorshift128plus(r) * (max - min) / 18446744073709551616.0; // fixme: overflow possible
 }
 
 void cs2_rand_vec3f_1f(struct cs2_vec3f_s *v, struct cs2_rand_s *r)

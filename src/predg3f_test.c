@@ -616,9 +616,6 @@ TEST_CASE(predg3f, from_spinquad)
         cs2_spinquad3f_from_predg3f(&sq, &g);
         cs2_predg3f_pquv(&p, &q, &u, &v, &g);
 
-        double test_v1_over_v3 = v.x / v.z;
-
-
         /* note: omit alpha, beta, mu, nu = 0 */
         for (alpha = -3.01; alpha <= 3.00; alpha += 0.2)
         {
