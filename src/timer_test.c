@@ -29,12 +29,14 @@ TEST_SUITE(timer)
 
 TEST_CASE(timer, monotonic_and_units)
 {
-    uint64_t t1, t2;
+    uint64_t t1, t2, s1, s2;
 
     t1 = cs2_timer_nsec();
     t2 = cs2_timer_nsec();
     TEST_ASSERT_TRUE(t2 >= t1);
 
     TEST_ASSERT_TRUE(cs2_timer_usec() >= cs2_timer_msec() * 1000ULL - 1000000ULL);
-    TEST_ASSERT_TRUE(cs2_timer_sec() >= 0ULL);
+    s1 = cs2_timer_sec();
+    s2 = cs2_timer_sec();
+    TEST_ASSERT_TRUE(s2 >= s1);
 }
