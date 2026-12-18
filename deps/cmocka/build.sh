@@ -19,7 +19,7 @@ else (
         mkdir .cmake
         (
             cd .cmake
-            cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="`pwd`/../install" -DBUILD_SHARED_LIBS=OFF
+            cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="`pwd`/../install" -DBUILD_SHARED_LIBS=OFF -DWITH_EXAMPLES=OFF -DUNIT_TESTING=OFF
             cmake --build . -j 2
             cmake --install .
         )
