@@ -154,6 +154,7 @@ foreach(_target IN ITEMS cs2 cs2_s)
     target_include_directories(${_target}
         PUBLIC
             "${CMAKE_CURRENT_SOURCE_DIR}/inc"
+        PRIVATE
             "${QHULL_BASE_DIR}/include"
     )
 
