@@ -124,20 +124,24 @@ void cs2_predg3z_from_pquvc(struct cs2_predg3z_s *g, const struct cs2_vec3z_s *p
 {
     mpz_t pu, qv, lu2, lq2, scale, m, tmp;
     struct cs2_vec3z_s pxu, vxq, sc_u, sc_q;
+    struct cs2_predg3z_s out;
 
     mpz_init(pu); mpz_init(qv);
     mpz_init(lu2); mpz_init(lq2);
     mpz_init(scale); mpz_init(m); mpz_init(tmp);
     cs2_vec3z_init(&pxu); cs2_vec3z_init(&vxq);
     cs2_vec3z_init(&sc_u); cs2_vec3z_init(&sc_q);
+    cs2_predg3z_init(&out);
 
     cs2_vec3z_dot(pu, p, u);
     cs2_vec3z_dot(qv, q, v);
     cs2_vec3z_sqlen(lu2, u);
     cs2_vec3z_sqlen(lq2, q);
 
-    CS2_ASSERT_MSG(mpz_sgn(pu) == 0 && mpz_sgn(qv) == 0, "p,u and q,v must be orthogonal");
-    CS2_ASSERT_MSG(mpz_sgn(lu2) > 0 && mpz_sgn(lq2) > 0, "u and q must be non-zero");
+    if (mpz_sgn(pu) != 0 || mpz_sgn(qv) != 0)
+        CS2_PANIC_MSG("p,u and q,v must be orthogonal");
+    if (mpz_sgn(lu2) <= 0 || mpz_sgn(lq2) <= 0)
+        CS2_PANIC_MSG("u and q must be non-zero");
 
     /*
      * Clear both 1/|u|^2 and 1/|q|^2 cleanly by scaling (k, l) and (a, b) by M = |u|^2 * |q|^2:
@@ -152,24 +156,27 @@ void cs2_predg3z_from_pquvc(struct cs2_predg3z_s *g, const struct cs2_vec3z_s *p
     cs2_vec3z_cross(&vxq, v, q);
 
     mpz_mul(scale, alpha, m);
-    cs2_vec3z_mad2(&g->l, u, scale, &pxu, lq2);
+    cs2_vec3z_mad2(&out.l, u, scale, &pxu, lq2);
     cs2_vec3z_mul(&sc_u, u, m);
-    cs2_vec3z_add(&g->k, &g->l, &sc_u);
+    cs2_vec3z_add(&out.k, &out.l, &sc_u);
 
     mpz_mul(scale, beta, m);
-    cs2_vec3z_mad2(&g->b, q, scale, &vxq, lu2);
+    cs2_vec3z_mad2(&out.b, q, scale, &vxq, lu2);
     cs2_vec3z_mul(&sc_q, q, m);
-    cs2_vec3z_add(&g->a, &g->b, &sc_q);
+    cs2_vec3z_add(&out.a, &out.b, &sc_q);
 
     mpz_mul(tmp, m, m);
     mpz_mul(tmp, tmp, m);
-    mpz_mul(g->c, c, tmp);
+    mpz_mul(out.c, c, tmp);
+
+    cs2_predg3z_copy(g, &out);
 
     mpz_clear(pu); mpz_clear(qv);
     mpz_clear(lu2); mpz_clear(lq2);
     mpz_clear(scale); mpz_clear(m); mpz_clear(tmp);
     cs2_vec3z_clear(&pxu); cs2_vec3z_clear(&vxq);
     cs2_vec3z_clear(&sc_u); cs2_vec3z_clear(&sc_q);
+    cs2_predg3z_clear(&out);
 }
 
 const char *cs2_predgtype3z_str(enum cs2_predgtype3z_e pgt)
@@ -481,7 +488,8 @@ void cs2_predgctx3z_clear(struct cs2_predgctx3z_s *ctx)
 
 void cs2_predgctx3z_set(struct cs2_predgctx3z_s *ctx, mpz_srcptr a, mpz_srcptr b)
 {
-    CS2_ASSERT_MSG(mpz_sgn(a) >= 0 && mpz_sgn(b) >= 0, "radicands must be non-negative");
+    if (mpz_sgn(a) < 0 || mpz_sgn(b) < 0)
+        CS2_PANIC_MSG("radicands must be non-negative");
     mpz_set(ctx->a_sq, a);
     mpz_set(ctx->b_sq, b);
     mpz_mul(ctx->ab_sq, a, b);
@@ -1640,7 +1648,8 @@ static void _cs2_eval_local_barrel(struct cs2_predgnum3z_s sq[4], int sgn[4], co
     int sgn0, sgn_k, sgn_hn;
     struct cs2_predgnum3z_s quad_c, maj_min, k_num, sum_ab, s_all, fac, x_base, z_base, x_sq, y_sq, z_sq, rest, den2, sum3, rem;
 
-    CS2_ASSERT_MSG(domain_component == 0, "invalid component");
+    if (domain_component != 0)
+        CS2_PANIC_MSG("invalid component");
     (void)domain_component;
 
     mpz_init(sa); mpz_init(ca); mpz_init(da);
@@ -1766,7 +1775,8 @@ static void _cs2_eval_local_torus(struct cs2_predgnum3z_s sq[4], int sgn[4], con
     struct cs2_predgnum3z_s quad_c, rp, rm, val;
     int srp, srm;
 
-    CS2_ASSERT_MSG(domain_component == 0, "invalid component");
+    if (domain_component != 0)
+        CS2_PANIC_MSG("invalid component");
     (void)domain_component;
 
     mpz_init(sa); mpz_init(ca); mpz_init(da);
@@ -1821,7 +1831,8 @@ static void _cs2_eval_local_circle(struct cs2_predgnum3z_s sq[4], int sgn[4], co
     (void)pp; (void)vn; (void)vd;
     mpz_t sa, ca, da, tmp;
 
-    CS2_ASSERT_MSG(domain_component == 0, "invalid component");
+    if (domain_component != 0)
+        CS2_PANIC_MSG("invalid component");
     (void)domain_component;
 
     mpz_init(sa); mpz_init(ca); mpz_init(da); mpz_init(tmp);
@@ -1910,9 +1921,12 @@ void cs2_predgparam3z_eval(struct cs2_predgpin3z_s *p, const struct cs2_predgpar
         _cs2_eval_local_a_yw_circle
     };
 
-    CS2_ASSERT_MSG(mpz_sgn(ud) > 0 && mpz_sgn(un) >= 0 && mpz_cmp(un, ud) <= 0, "u outside [0, 1]");
-    CS2_ASSERT_MSG(mpz_sgn(vd) > 0 && mpz_sgn(vn) >= 0 && mpz_cmp(vn, vd) <= 0, "v outside [0, 1]");
-    CS2_ASSERT_MSG(pgp->t >= 0 && pgp->t < cs2_predgparamtype3z_COUNT, "invalid param type");
+    if (mpz_sgn(ud) <= 0 || mpz_sgn(un) < 0 || mpz_cmp(un, ud) > 0)
+        CS2_PANIC_MSG("u outside [0, 1]");
+    if (mpz_sgn(vd) <= 0 || mpz_sgn(vn) < 0 || mpz_cmp(vn, vd) > 0)
+        CS2_PANIC_MSG("v outside [0, 1]");
+    if (pgp->t < 0 || pgp->t >= cs2_predgparamtype3z_COUNT)
+        CS2_PANIC_MSG("invalid param type");
 
     cs2_predgctx3z_set(&p->ctx, pgp->a_sq, pgp->b_sq);
 
