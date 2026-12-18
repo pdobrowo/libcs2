@@ -160,7 +160,7 @@ jobs:
         uses: vmactions/openindiana-vm@v1
         with:
           usesh: true
-          prepare: pkg install -y build-essential cmake gnu-make library/gmp git curl xz
+          prepare: pkg install --accept build-essential cmake gnu-make library/gmp git curl xz
           run: |
             gmake dep
             ./scripts/make_release.sh
