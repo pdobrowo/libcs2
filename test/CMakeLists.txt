@@ -55,6 +55,9 @@ set(test_HEADERS
     inc/test/testpredg3f.h
 )
 
+# colocated suites (src/*_test.c)
+file(GLOB test_COLOCATED_SUITES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../src/*_test.c")
+
 # src
 set(test_SOURCES
     ${test_HEADERS}
@@ -70,11 +73,11 @@ set(test_SOURCES
     src/bezierqq1f.c
     src/beziertreeqq4f.c
     src/hull4f.c
-    src/vec3f.c
     src/vec3z.c
     src/predg3f.c
     src/predg3z.c
     src/pin3f.c
+    ${test_COLOCATED_SUITES}
 )
 
 add_executable(test ${test_SOURCES})
