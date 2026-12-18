@@ -3,7 +3,7 @@ DIRS := cmocka qhull
 all: build
 
 build:
-	$(foreach DIR,$(DIRS),$(MAKE) -C $(DIR);)
+	@set -e; for dir in $(DIRS); do $(MAKE) -C $$dir; done
 
 clean:
-	$(foreach DIR,$(DIRS),$(MAKE) clean -C $(DIR);)
+	@set -e; for dir in $(DIRS); do $(MAKE) clean -C $$dir; done

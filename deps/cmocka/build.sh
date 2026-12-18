@@ -19,9 +19,9 @@ else (
         mkdir .cmake
         (
             cd .cmake
-            cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=`pwd`/../install -DBUILD_SHARED_LIBS=OFF
-            make -j 2
-            make install
+            cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="`pwd`/../install" -DBUILD_SHARED_LIBS=OFF
+            cmake --build . -j 2
+            cmake --install .
         )
     )
     mv .build/install/include .
