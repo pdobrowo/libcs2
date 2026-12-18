@@ -69,14 +69,7 @@ set(test_SOURCES
     # test
     src/testpredg3f.c
 
-    # suites
-    src/bezierqq1f.c
-    src/beziertreeqq4f.c
-    src/hull4f.c
-    src/vec3z.c
-    src/predg3f.c
-    src/predg3z.c
-    src/pin3f.c
+    # colocated suites
     ${test_COLOCATED_SUITES}
 )
 
