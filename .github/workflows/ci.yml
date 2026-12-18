@@ -182,3 +182,19 @@ jobs:
             gmake dep
             ./scripts/make_release.sh
             ctest --test-dir .build --output-on-failure
+
+  dragonfly:
+    name: DragonFly BSD
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test in DragonFly BSD VM
+        uses: vmactions/dragonflybsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg install -y cmake gmake gmp git curl
+          run: |
+            gmake dep
+            ./scripts/make_release.sh
+            ctest --test-dir .build --output-on-failure
