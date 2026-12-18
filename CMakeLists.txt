@@ -25,6 +25,9 @@
 cmake_minimum_required(VERSION 3.16...4.0)
 project(cs2 LANGUAGES C)
 
+# export compile_commands.json for clangd/tooling
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # modules
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
