@@ -41,15 +41,22 @@ target_include_directories(decomp
         "${CMAKE_CURRENT_SOURCE_DIR}/inc"
 )
 
-target_compile_options(decomp
-    PRIVATE
-        -Wall
-        -Wextra
-        -pedantic
-        -ansi
-        -Wno-long-long
-        $<$<CONFIG:Release>:-fomit-frame-pointer -mtune=native>
-)
+if(MSVC)
+    target_compile_options(decomp
+        PRIVATE
+            /W4
+            $<$<CONFIG:Release>:/O2>
+    )
+else()
+    target_compile_options(decomp
+        PRIVATE
+            -Wall
+            -Wextra
+            -pedantic
+            -Wno-long-long
+            $<$<CONFIG:Release>:-fomit-frame-pointer>
+    )
+endif()
 
 target_link_libraries(decomp
     PRIVATE

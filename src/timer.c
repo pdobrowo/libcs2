@@ -27,11 +27,11 @@
 #include "cs2/assert.h"
 #include <stdint.h>
 #include <time.h>
-#if defined(CS2_ARCH_MSYS)
+#if defined(CS2_ARCH_WINDOWS)
 #include <windows.h>
-#endif /* defined(CS2_ARCH_MSYS) */
+#endif /* defined(CS2_ARCH_WINDOWS) */
 
-#if defined(CS2_ARCH_LINUX) || defined(CS2_ARCH_BSD) || defined(CS2_ARCH_SOLARIS) || defined(CS2_ARCH_SUNOS)
+#if defined(CS2_ARCH_UNIX)
 
 uint64_t cs2_timer_sec(void)
 {
@@ -61,63 +61,75 @@ uint64_t cs2_timer_nsec(void)
     return (uint64_t)ts.tv_sec * 1000000000 + (uint64_t)ts.tv_nsec;
 }
 
-#endif /* defined(CS2_ARCH_LINUX) || defined(CS2_ARCH_BSD) || defined(CS2_ARCH_SOLARIS) || defined(CS2_ARCH_SUNOS) */
+#elif defined(CS2_ARCH_WINDOWS)
 
-#if defined(CS2_ARCH_MSYS)
+static LARGE_INTEGER _cs2_timer_freq = { 0 };
 
-LARGE_INTEGER _cs2_timer_freq = { 0 };
-
-void _cs_timer_init(void)
+static void _cs2_timer_init(void)
 {
-  if (_cs2_timer_freq.QuadPart > 0)
-      return;
+    if (_cs2_timer_freq.QuadPart > 0)
+        return;
 
-  if (!QueryPerformanceFrequency(&_cs2_timer_freq))
-      CS2_PANIC_MSG("failed to get performance counter frequency");
+    if (!QueryPerformanceFrequency(&_cs2_timer_freq))
+        CS2_PANIC_MSG("failed to get performance counter frequency");
+}
+
+static uint64_t _cs2_timer_scale(uint64_t scale)
+{
+    LARGE_INTEGER counter = { 0 };
+    uint64_t q, f;
+
+    _cs2_timer_init();
+
+    if (!QueryPerformanceCounter(&counter))
+        CS2_PANIC_MSG("failed to get performance counter value");
+
+    q = (uint64_t)counter.QuadPart;
+    f = (uint64_t)_cs2_timer_freq.QuadPart;
+
+    return (q / f) * scale + ((q % f) * scale) / f;
 }
 
 uint64_t cs2_timer_sec(void)
 {
-    LARGE_INTEGER counter = { 0 };
-    _cs_timer_init();
-
-    if (!QueryPerformanceCounter(&counter))
-        CS2_PANIC_MSG("failed to get performance counter value");
-
-    return (uint64_t)(counter.QuadPart / _cs2_timer_freq .QuadPart);
+    return _cs2_timer_scale(1ULL);
 }
 
 uint64_t cs2_timer_msec(void)
 {
-    LARGE_INTEGER counter = { 0 };
-    _cs_timer_init();
-
-    if (!QueryPerformanceCounter(&counter))
-        CS2_PANIC_MSG("failed to get performance counter value");
-
-    return (uint64_t)(counter.QuadPart * 1000.0 / _cs2_timer_freq .QuadPart);
+    return _cs2_timer_scale(1000ULL);
 }
 
 uint64_t cs2_timer_usec(void)
 {
-    LARGE_INTEGER counter = { 0 };
-    _cs_timer_init();
-
-    if (!QueryPerformanceCounter(&counter))
-        CS2_PANIC_MSG("failed to get performance counter value");
-
-    return (uint64_t)(counter.QuadPart * 1000000.0 / _cs2_timer_freq .QuadPart);
+    return _cs2_timer_scale(1000000ULL);
 }
 
 uint64_t cs2_timer_nsec(void)
 {
-    LARGE_INTEGER counter = { 0 };
-    _cs_timer_init();
-
-    if (!QueryPerformanceCounter(&counter))
-        CS2_PANIC_MSG("failed to get performance counter value");
-
-    return (uint64_t)(counter.QuadPart * 1000000000.0 / _cs2_timer_freq .QuadPart);
+    return _cs2_timer_scale(1000000000ULL);
 }
 
-#endif /* defined(CS2_ARCH_MSYS) */
+#else /* fallback: standard C time() */
+
+uint64_t cs2_timer_sec(void)
+{
+    return (uint64_t)time(NULL);
+}
+
+uint64_t cs2_timer_msec(void)
+{
+    return (uint64_t)time(NULL) * 1000ULL;
+}
+
+uint64_t cs2_timer_usec(void)
+{
+    return (uint64_t)time(NULL) * 1000000ULL;
+}
+
+uint64_t cs2_timer_nsec(void)
+{
+    return (uint64_t)time(NULL) * 1000000000ULL;
+}
+
+#endif /* defined(CS2_ARCH_UNIX) */

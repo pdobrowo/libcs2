@@ -156,6 +156,14 @@ add_library(CS2::cs2 ALIAS cs2)
 add_library(CS2::cs2_s ALIAS cs2_s)
 
 set_target_properties(cs2 PROPERTIES C_VISIBILITY_PRESET hidden)
+target_compile_definitions(cs2 PRIVATE CS2_BUILD_SHARED)
+target_compile_definitions(cs2_s PUBLIC CS2_STATIC)
+
+if(MSVC)
+    set(QHULL_STATIC_LIB "${QHULL_BASE_DIR}/lib/qhullstatic_r.lib")
+else()
+    set(QHULL_STATIC_LIB "${QHULL_BASE_DIR}/lib/libqhullstatic_r.a")
+endif()
 
 foreach(_target IN ITEMS cs2 cs2_s)
     target_include_directories(${_target}
@@ -165,27 +173,42 @@ foreach(_target IN ITEMS cs2 cs2_s)
             "${QHULL_BASE_DIR}/include"
     )
 
-    target_compile_definitions(${_target} PRIVATE _GNU_SOURCE)
+    if(NOT MSVC)
+        target_compile_definitions(${_target} PRIVATE _GNU_SOURCE)
+    endif()
 
-    target_compile_options(${_target}
-        PRIVATE
-            -Wall
-            -Wextra
-            -Wno-long-long
-            -Wformat=2
-            $<$<CONFIG:Release>:${COMPILER_RELEASE_OPTIMIZATION} -fomit-frame-pointer -mtune=native>
-    )
+    if(MSVC)
+        target_compile_options(${_target}
+            PRIVATE
+                /W4
+                $<$<CONFIG:Release>:/O2>
+        )
+    else()
+        target_compile_options(${_target}
+            PRIVATE
+                -Wall
+                -Wextra
+                -Wno-long-long
+                -Wformat=2
+                $<$<CONFIG:Release>:${COMPILER_RELEASE_OPTIMIZATION} -fomit-frame-pointer>
+        )
+    endif()
 
     target_link_libraries(${_target}
         PUBLIC
             GMP::GMP
-            "${QHULL_BASE_DIR}/lib/libqhullstatic_r.a"
-            m
+            "${QHULL_STATIC_LIB}"
     )
 
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    if(NOT MSVC)
+        target_link_libraries(${_target} PUBLIC m)
+    endif()
+
+    if(UNIX AND CMAKE_DL_LIBS)
         target_link_libraries(${_target} PUBLIC ${CMAKE_DL_LIBS})
-    elseif(CMAKE_SYSTEM_NAME MATCHES "^(FreeBSD|OpenBSD|NetBSD|DragonFly)$")
+    endif()
+
+    if(CMAKE_SYSTEM_NAME MATCHES "^(FreeBSD|OpenBSD|NetBSD|DragonFly)$")
         # link: backtrace, backtrace_symbols
         target_link_libraries(${_target} PUBLIC execinfo)
     endif()

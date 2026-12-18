@@ -33,7 +33,9 @@
 #if defined(CS2_ARCH_UNIX)
 #include <execinfo.h>
 #include <dlfcn.h>
+#if defined(CS2_ARCH_LINUX) && defined(__GLIBC__)
 #include <link.h>
+#endif /* defined(CS2_ARCH_LINUX) && defined(__GLIBC__) */
 #endif /* defined(CS2_ARCH_UNIX) */
 
 static const char *_cs2_color_default = CS2_COLOR_DEFAULT;
@@ -44,26 +46,27 @@ static const char *_cs2_color_warn = CS2_COLOR_LIGHT_YELLOW;
 
 #if defined(CS2_ARCH_UNIX)
 
-#if defined(CS2_ARCH_LINUX)
+#if defined(CS2_ARCH_LINUX) && defined(__GLIBC__)
 
-size_t convert_to_vma(size_t addr)
+static size_t convert_to_vma(size_t addr)
 {
-  Dl_info info;
-  struct link_map* link_map;
+    Dl_info info;
+    struct link_map *link_map = NULL;
 
-  dladdr1((void*)addr, &info, (void**)&link_map, RTLD_DL_LINKMAP);
+    if (dladdr1((void *)addr, &info, (void **)&link_map, RTLD_DL_LINKMAP) && link_map)
+        return addr - link_map->l_addr;
 
-  return addr-link_map->l_addr;
+    return addr;
 }
 
-#else /* defined(CS2_ARCH_LINUX) */
+#else /* defined(CS2_ARCH_LINUX) && defined(__GLIBC__) */
 
-size_t convert_to_vma(size_t addr)
+static size_t convert_to_vma(size_t addr)
 {
-  return addr;
+    return addr;
 }
 
-#endif /* defined(CS2_ARCH_LINUX) */
+#endif /* defined(CS2_ARCH_LINUX) && defined(__GLIBC__) */
 
 void dump_stacktrace(int omit) {
     void* frames[128];
@@ -79,16 +82,16 @@ void dump_stacktrace(int omit) {
 
         fprintf(stderr, "[%d] %s", i, symbols[i]);
 
-        if (dladdr(frames[i], &info))
+        if (dladdr(frames[i], &info) && info.dli_fname)
         {
             char command[256];
             FILE *pipe;
-            char ch;
+            int ch;
 
             size_t vma_addr = convert_to_vma((size_t)frames[i]);
             vma_addr -= 1;
 
-            snprintf(command, sizeof(command), "addr2line -e %s -Ci %zx", info.dli_fname, vma_addr);
+            snprintf(command, sizeof(command), "addr2line -e '%s' -Ci %zx", info.dli_fname, vma_addr);
             pipe = popen(command, "r");
 
             if (pipe) {
@@ -108,15 +111,13 @@ void dump_stacktrace(int omit) {
     free(symbols);
 }
 
-#endif /* defined(CS2_ARCH_UNIX) */
+#else /* defined(CS2_ARCH_UNIX) */
 
-#if defined(CS2_ARCH_MSYS)
-
-void dump_stacktrace(int omit) {
+static void dump_stacktrace(int omit) {
     (void)omit;
 }
 
-#endif /* defined(CS2_ARCH_MSYS) */
+#endif /* defined(CS2_ARCH_UNIX) */
 
 void cs2_assert(int value, const char *cond, const char *file, int line)
 {
