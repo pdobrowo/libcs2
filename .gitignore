@@ -1,0 +1,27 @@
+# CMake build directories
+.build/
+
+# Built binaries and libraries
+/bin/*
+!/bin/empty
+!/bin/vis/
+/lib/*
+!/lib/empty
+
+# Local dependency build outputs
+/deps/*/include/
+/deps/*/lib/
+
+# Object files
+*.o
+
+# Qt / qmake generated files
+.qmake.stash
+moc_*.cpp
+moc_predefs.h
+qrc_*.cpp
+ui_*.h
+/example/vis/vis_g/Makefile
+/example/vis/vis_g/vis_g
+/example/vis/vis_tt/Makefile
+/example/vis/vis_tt/vis_tt
