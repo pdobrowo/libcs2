@@ -40,6 +40,9 @@ void cs2_plane3z_clear(struct cs2_plane3z_s *p)
 
 void cs2_plane3z_pops(mpz_ptr s, struct cs2_plane3z_s *p, struct cs2_vec3z_s *vp)
 {
-    cs2_vec3z_dot(s, &p->n, vp);
-    mpz_add(s, s, p->d);
+    mpz_t d;
+    mpz_init(d);
+    cs2_vec3z_dot(d, &p->n, vp);
+    mpz_add(s, d, p->d);
+    mpz_clear(d);
 }

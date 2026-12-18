@@ -170,14 +170,16 @@ void cs2_pin3z_mad4(struct cs2_pin3z_s *p, const struct cs2_pin3z_s *pa, mpz_src
 
 void cs2_pin3z_sqlen(mpz_ptr s, const struct cs2_pin3z_s *p)
 {
-    mpz_t t;
+    mpz_t r, t;
+    mpz_init(r);
     mpz_init(t);
-    mpz_mul(s, p->p12, p->p12);
+    mpz_mul(r, p->p12, p->p12);
     mpz_mul(t, p->p23, p->p23);
-    mpz_add(s, s, t);
+    mpz_add(r, r, t);
     mpz_mul(t, p->p31, p->p31);
-    mpz_add(s, s, t);
+    mpz_add(r, r, t);
     mpz_mul(t, p->p0, p->p0);
-    mpz_add(s, s, t);
+    mpz_add(s, r, t);
+    mpz_clear(r);
     mpz_clear(t);
 }
