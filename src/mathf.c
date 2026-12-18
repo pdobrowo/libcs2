@@ -26,14 +26,14 @@
 #include "cs2/arch.h"
 #include <math.h>
 
-#if defined(CS2_ARCH_LINUX)
+#if defined(CS2_ARCH_LINUX) && defined(__GLIBC__)
 
 void cs2_sincosf(double *s, double *c, double x)
 {
     sincos(x, s, c);
 }
 
-#else /* defined(CS2_ARCH_LINUX) */
+#else /* defined(CS2_ARCH_LINUX) && defined(__GLIBC__) */
 
 void cs2_sincosf(double *s, double *c, double x)
 {
@@ -41,4 +41,4 @@ void cs2_sincosf(double *s, double *c, double x)
     *c = cos(x);
 }
 
-#endif /* defined(CS2_ARCH_LINUX) */
+#endif /* defined(CS2_ARCH_LINUX) && defined(__GLIBC__) */

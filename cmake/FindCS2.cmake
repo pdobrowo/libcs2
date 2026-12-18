@@ -23,7 +23,11 @@ find_package(GMP REQUIRED)
 
 # deps: qhull
 set(QHULL_BASE_DIR "${CS2_DIR}/deps/qhull")
-set(QHULL_STATIC_LIB "${QHULL_BASE_DIR}/lib/libqhullstatic_r.a")
+if(MSVC)
+    set(QHULL_STATIC_LIB "${QHULL_BASE_DIR}/lib/qhullstatic_r.lib")
+else()
+    set(QHULL_STATIC_LIB "${QHULL_BASE_DIR}/lib/libqhullstatic_r.a")
+endif()
 
 # cs2: include
 set(CS2_INCLUDE_DIR
@@ -35,10 +39,14 @@ set(CS2_INCLUDE_DIR
 set(CS2_LIBRARY_DIR "${CS2_DIR}/lib")
 
 # platform system libraries
-set(_cs2_sys_libs m)
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+set(_cs2_sys_libs)
+if(NOT MSVC)
+    list(APPEND _cs2_sys_libs m)
+endif()
+if(UNIX AND CMAKE_DL_LIBS)
     list(APPEND _cs2_sys_libs ${CMAKE_DL_LIBS})
-elseif(CMAKE_SYSTEM_NAME MATCHES "^(FreeBSD|OpenBSD|NetBSD|DragonFly)$")
+endif()
+if(CMAKE_SYSTEM_NAME MATCHES "^(FreeBSD|OpenBSD|NetBSD|DragonFly)$")
     # link: backtrace, backtrace_symbols
     list(APPEND _cs2_sys_libs execinfo)
 endif()

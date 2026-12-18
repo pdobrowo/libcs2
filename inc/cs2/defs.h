@@ -25,21 +25,42 @@
 #ifndef CS2_DEFS_H
 #define CS2_DEFS_H
 
+/* visibility and noreturn */
+#if defined(_WIN32) && !defined(CS2_STATIC)
+#  if defined(CS2_BUILD_SHARED)
+#    define CS2_EXPORT __declspec(dllexport)
+#  else
+#    define CS2_EXPORT __declspec(dllimport)
+#  endif
+#elif defined(__GNUC__) || defined(__clang__)
+#  define CS2_EXPORT __attribute__((visibility("default")))
+#else
+#  define CS2_EXPORT
+#endif
+
 /* api */
 #ifdef __cplusplus
 
 #define CS2_API_BEGIN extern "C" {
 #define CS2_API_END }
-#define CS2_API extern "C" __attribute__((visibility("default")))
+#define CS2_API extern "C" CS2_EXPORT
 
 #else /* __cplusplus */
 
 #define CS2_API_BEGIN
 #define CS2_API_END
-#define CS2_API extern __attribute__((visibility("default")))
+#define CS2_API extern CS2_EXPORT
 
 #endif /* __cplusplus */
 
-#define CS2_NORETURN __attribute__((noreturn))
+#if defined(_MSC_VER)
+#  define CS2_NORETURN __declspec(noreturn)
+#elif defined(__GNUC__) || defined(__clang__)
+#  define CS2_NORETURN __attribute__((noreturn))
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#  define CS2_NORETURN _Noreturn
+#else
+#  define CS2_NORETURN
+#endif
 
 #endif /* CS2_DEFS_H */

@@ -45,7 +45,7 @@
 #  define CS2_ARCH_UNIX
 #endif /* defined(__OpenBSD__) */
 
-/* OpenBSD */
+/* NetBSD */
 #if defined(__NetBSD__)
 #  define CS2_ARCH_NETBSD
 #  define CS2_ARCH_BSD
@@ -69,9 +69,24 @@
 #  define CS2_ARCH_UNIX
 #endif /* defined(sun) || defined(__sun) */
 
+/* macOS */
+#if defined(__APPLE__) && defined(__MACH__)
+#  define CS2_ARCH_APPLE
+#  define CS2_ARCH_BSD
+#  define CS2_ARCH_UNIX
+#endif /* defined(__APPLE__) && defined(__MACH__) */
+
 /* MSYS Windows */
 #if defined(__MSYS__) || defined(__MSYS2__)
 #  define CS2_ARCH_MSYS
+#  define CS2_ARCH_WINDOWS
 #endif /* defined(__MSYS__) || defined(__MSYS2__) */
+
+/* Native Windows / MinGW */
+#if defined(_WIN32) || defined(__MINGW32__) || defined(__MINGW64__)
+#  if !defined(CS2_ARCH_WINDOWS)
+#    define CS2_ARCH_WINDOWS
+#  endif /* !defined(CS2_ARCH_WINDOWS) */
+#endif /* defined(_WIN32) || defined(__MINGW32__) || defined(__MINGW64__) */
 
 #endif /* CS2_ARCH_H */

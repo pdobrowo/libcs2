@@ -23,11 +23,16 @@
  * SOFTWARE.
  */
 #include "cs2/plugin.h"
+#include "cs2/arch.h"
 #include "cs2/assert.h"
 #include <stddef.h>
 #include <string.h>
 #include <stdlib.h>
+#if defined(_WIN32)
+#include <windows.h>
+#else
 #include <dlfcn.h>
+#endif
 
 #define PLUGIN_MAXPATH 1024
 
@@ -52,7 +57,11 @@ void *cs2_plugin_load(const char *f)
     void *d;
 
     /* real ld path */
+#if defined(_WIN32)
+    p = _fullpath(NULL, g_ldpath, 0);
+#else
     p = realpath(g_ldpath, 0);
+#endif
 
     if (!p)
         return 0;
@@ -75,7 +84,11 @@ void *cs2_plugin_load(const char *f)
     r[pl] = '/';
     memcpy(r + pl + 1, f, fl + 1);
 
+#if defined(_WIN32)
+    d = (void *)LoadLibraryA(r);
+#else
     d = dlopen(r, RTLD_NOW);
+#endif
 
     free(r);
     free(p);
@@ -85,12 +98,24 @@ void *cs2_plugin_load(const char *f)
 
 void *cs2_plugin_sym(void *p, const char *s)
 {
+#if defined(_WIN32)
+    FARPROC proc = GetProcAddress((HMODULE)p, s);
+    void *sym = NULL;
+    CS2_ASSERT(sizeof(sym) == sizeof(proc));
+    memcpy(&sym, &proc, sizeof(sym));
+    return sym;
+#else
     return dlsym(p, s);
+#endif
 }
 
 void cs2_plugin_unload(void *p)
 {
+#if defined(_WIN32)
+    (void)FreeLibrary((HMODULE)p);
+#else
     (void)dlclose(p);
+#endif
 }
 
 cs2_plugin_func_t cs2_plugin_func(void *p, const char *s)
