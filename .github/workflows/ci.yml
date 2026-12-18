@@ -131,14 +131,17 @@ jobs:
   netbsd:
     name: NetBSD
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Build and test in NetBSD VM
         uses: vmactions/netbsd-vm@v1
         with:
           usesh: true
-          prepare: /usr/sbin/pkg_add cmake gmake gmp git curl xz
+          prepare: |
+            rel=$(uname -r | cut -d_ -f1)
+            export PKG_PATH="http://ftp.NetBSD.org/pub/pkgsrc/packages/NetBSD/$(uname -p)/${rel}/All"
+            /usr/sbin/pkg_add cmake gmake gmp git curl xz
           run: |
             export CMAKE_PREFIX_PATH=/usr/pkg
             gmake dep
