@@ -30,13 +30,13 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <ctype.h>
-#if defined(CS2_ARCH_UNIX)
+#if defined(CS2_ARCH_UNIX) && defined(CS2_HAVE_EXECINFO_H)
 #include <execinfo.h>
 #include <dlfcn.h>
 #if defined(CS2_ARCH_LINUX) && defined(__GLIBC__)
 #include <link.h>
 #endif /* defined(CS2_ARCH_LINUX) && defined(__GLIBC__) */
-#endif /* defined(CS2_ARCH_UNIX) */
+#endif /* defined(CS2_ARCH_UNIX) && defined(CS2_HAVE_EXECINFO_H) */
 
 static const char *_cs2_color_default = CS2_COLOR_DEFAULT;
 static const char *_cs2_color_lib = CS2_COLOR_LIGHT_BLUE;
@@ -44,7 +44,7 @@ static const char *_cs2_color_assert = CS2_COLOR_LIGHT_PURPLE;
 static const char *_cs2_color_panic = CS2_COLOR_LIGHT_RED;
 static const char *_cs2_color_warn = CS2_COLOR_LIGHT_YELLOW;
 
-#if defined(CS2_ARCH_UNIX)
+#if defined(CS2_ARCH_UNIX) && defined(CS2_HAVE_EXECINFO_H)
 
 #if defined(CS2_ARCH_LINUX) && defined(__GLIBC__)
 
@@ -111,13 +111,13 @@ void dump_stacktrace(int omit) {
     free(symbols);
 }
 
-#else /* defined(CS2_ARCH_UNIX) */
+#else /* defined(CS2_ARCH_UNIX) && defined(CS2_HAVE_EXECINFO_H) */
 
 static void dump_stacktrace(int omit) {
     (void)omit;
 }
 
-#endif /* defined(CS2_ARCH_UNIX) */
+#endif /* defined(CS2_ARCH_UNIX) && defined(CS2_HAVE_EXECINFO_H) */
 
 void cs2_assert(int value, const char *cond, const char *file, int line)
 {

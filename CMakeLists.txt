@@ -38,6 +38,10 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 # deps: gmp (system)
 find_package(GMP REQUIRED)
 
+# feature detection
+include(CheckIncludeFile)
+check_include_file(execinfo.h CS2_HAVE_EXECINFO_H)
+
 # deps: qhull (local)
 set(QHULL_BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/qhull")
 
@@ -175,6 +179,10 @@ foreach(_target IN ITEMS cs2 cs2_s)
 
     if(NOT MSVC)
         target_compile_definitions(${_target} PRIVATE _GNU_SOURCE)
+    endif()
+
+    if(CS2_HAVE_EXECINFO_H)
+        target_compile_definitions(${_target} PRIVATE CS2_HAVE_EXECINFO_H)
     endif()
 
     if(MSVC)
