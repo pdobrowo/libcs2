@@ -149,3 +149,36 @@ jobs:
             cmake -S . -B .build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/usr/pkg
             cmake --build .build -j 2
             ctest --test-dir .build --output-on-failure
+
+  openindiana:
+    name: OpenIndiana
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test in OpenIndiana VM
+        uses: vmactions/openindiana-vm@v1
+        with:
+          usesh: true
+          prepare: pkg install -y build-essential cmake gnu-make library/gmp git curl xz
+          run: |
+            gmake dep
+            ./scripts/make_release.sh
+            ctest --test-dir .build --output-on-failure
+
+  solaris:
+    name: Solaris 11.4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test in Solaris VM
+        uses: vmactions/solaris-vm@v1
+        with:
+          usesh: true
+          release: "11.4-gcc"
+          prepare: pkgutil -y -i cmake gmake libgmp_dev git curl xz
+          run: |
+            gmake dep
+            ./scripts/make_release.sh
+            ctest --test-dir .build --output-on-failure
