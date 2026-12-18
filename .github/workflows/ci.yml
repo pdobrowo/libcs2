@@ -1,0 +1,147 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc: gcc
+            cxx: g++
+          - cc: clang
+            cxx: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake libgmp-dev curl xz-utils
+      - name: Build deps
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: make dep
+      - name: Configure and build
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: ./scripts/make_release.sh
+      - name: Run tests
+        run: ctest --test-dir .build --output-on-failure
+
+  linux-musl:
+    name: Linux (musl / Alpine)
+    runs-on: ubuntu-latest
+    container: alpine:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: apk add --no-cache build-base cmake gmp-dev curl xz tar git
+      - name: Build deps
+        run: make dep
+      - name: Configure and build
+        run: ./scripts/make_release.sh
+      - name: Run tests
+        run: ctest --test-dir .build --output-on-failure
+
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: brew install gmp cmake
+      - name: Build deps
+        run: make dep
+      - name: Configure and build
+        run: |
+          mkdir -p .build
+          cmake -S . -B .build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix gmp)"
+          cmake --build .build -j 2
+      - name: Run tests
+        run: ctest --test-dir .build --output-on-failure
+
+  windows-msys2:
+    name: Windows (MSYS2 UCRT64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            curl
+            xz
+            tar
+            make
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-gmp
+      - name: Build deps
+        run: make dep
+      - name: Configure and build
+        run: |
+          mkdir -p .build
+          cmake -S . -B .build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
+          cmake --build .build -j 2
+      - name: Run tests
+        run: ctest --test-dir .build --output-on-failure
+
+  freebsd:
+    name: FreeBSD
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test in FreeBSD VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg install -y cmake gmake gmp git curl
+          run: |
+            gmake dep
+            ./scripts/make_release.sh
+            ctest --test-dir .build --output-on-failure
+
+  openbsd:
+    name: OpenBSD
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test in OpenBSD VM
+        uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg_add -I cmake gmake gmp git curl
+          run: |
+            gmake dep
+            ./scripts/make_release.sh
+            ctest --test-dir .build --output-on-failure
+
+  netbsd:
+    name: NetBSD
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test in NetBSD VM
+        uses: vmactions/netbsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkgin -y install cmake gmake gmp git curl xz mozilla-rootcerts && mozilla-rootcerts install
+          run: |
+            export CMAKE_PREFIX_PATH=/usr/pkg
+            gmake dep
+            mkdir -p .build
+            cmake -S . -B .build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/usr/pkg
+            cmake --build .build -j 2
+            ctest --test-dir .build --output-on-failure
