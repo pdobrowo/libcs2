@@ -23,7 +23,11 @@
  # SOFTWARE.
  ##
 cmake_minimum_required(VERSION 3.16...4.0)
-project(cs2 LANGUAGES C)
+project(cs2 LANGUAGES C CXX)
+
+# options
+option(BUILD_TESTING "Build unit tests" ON)
+option(CS2_BUILD_EXAMPLES "Build example binaries" ON)
 
 # export compile_commands.json for clangd/tooling
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -43,6 +47,7 @@ set(COMPILER_RELEASE_OPTIMIZATION -O3)
 # output directories
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/lib")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/lib")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin")
 
 # inc
 set(cs2_HEADERS
@@ -147,6 +152,8 @@ set(cs2_SOURCES
 
 add_library(cs2 SHARED ${cs2_SOURCES})
 add_library(cs2_s STATIC ${cs2_SOURCES})
+add_library(CS2::cs2 ALIAS cs2)
+add_library(CS2::cs2_s ALIAS cs2_s)
 
 set_target_properties(cs2 PROPERTIES C_VISIBILITY_PRESET hidden)
 
@@ -187,3 +194,18 @@ message(STATUS "CS2 system: ${CMAKE_SYSTEM_NAME}")
 message(STATUS "CS2 system version: ${CMAKE_SYSTEM_VERSION}")
 message(STATUS "CS2 compiler: ${CMAKE_C_COMPILER_ID}")
 message(STATUS "CS2 processor: ${CMAKE_SYSTEM_PROCESSOR}")
+
+# tests
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(test)
+endif()
+
+# examples
+if(CS2_BUILD_EXAMPLES)
+    add_subdirectory(example/btreeconv)
+    add_subdirectory(example/decomp)
+    add_subdirectory(example/exact)
+    add_subdirectory(example/float)
+    add_subdirectory(example/mplanner)
+endif()

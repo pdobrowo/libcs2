@@ -4,21 +4,6 @@
  # Copyright (c) 2015-2026 Przemysław Dobrowolski
  #
  ##
-cmake_minimum_required(VERSION 3.16...4.0)
-project(decomp LANGUAGES CXX)
-
-# modules
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake")
-
-# cs2
-find_package(CS2 REQUIRED)
-
-# output directory
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../bin")
-
-# optimizations
-set(COMPILER_RELEASE_OPTIMIZATION -O3)
-
 set(decomp_HEADERS
 )
 

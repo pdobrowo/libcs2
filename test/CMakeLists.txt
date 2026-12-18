@@ -22,29 +22,14 @@
  # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  # SOFTWARE.
  ##
-cmake_minimum_required(VERSION 3.16...4.0)
-project(test LANGUAGES C CXX)
-
-# modules
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
-
 # includes
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     include(CodeCoverage)
     append_coverage_compiler_flags()
 endif()
 
-# deps: cs2 (local)
-find_package(CS2 REQUIRED)
-
 # deps: cmocka (local)
 set(CMOCKA_BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../deps/cmocka")
-
-# optimizations
-set(COMPILER_RELEASE_OPTIMIZATION -O3)
-
-# output directory
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bin")
 
 # inc
 set(test_HEADERS
@@ -73,23 +58,24 @@ set(test_SOURCES
     ${test_COLOCATED_SUITES}
 )
 
-add_executable(test ${test_SOURCES})
+add_executable(cs2_test ${test_SOURCES})
 
-set_target_properties(test PROPERTIES
+set_target_properties(cs2_test PROPERTIES
+    OUTPUT_NAME test
     C_STANDARD 99
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 
-target_include_directories(test
+target_include_directories(cs2_test
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/inc"
         "${CMOCKA_BASE_DIR}/include"
 )
 
-target_compile_definitions(test PRIVATE _GNU_SOURCE)
+target_compile_definitions(cs2_test PRIVATE _GNU_SOURCE)
 
-target_compile_options(test
+target_compile_options(cs2_test
     PRIVATE
         -Wall
         -Wextra
@@ -99,13 +85,15 @@ target_compile_options(test
         $<$<CONFIG:Release>:${COMPILER_RELEASE_OPTIMIZATION} -fomit-frame-pointer -mtune=native>
 )
 
-target_link_libraries(test
+target_link_libraries(cs2_test
     PRIVATE
         CS2::cs2_s
         "${CMOCKA_BASE_DIR}/lib/libcmocka.a"
 )
 
+add_test(NAME cs2_test COMMAND cs2_test)
+
 # code coverage
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    setup_target_for_coverage_gcovr_html(NAME test_coverage EXECUTABLE test DEPENDENCIES test)
+    setup_target_for_coverage_gcovr_html(NAME test_coverage EXECUTABLE cs2_test DEPENDENCIES cs2_test)
 endif()
