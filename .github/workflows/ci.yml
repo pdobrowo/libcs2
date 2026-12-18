@@ -137,7 +137,7 @@ jobs:
         uses: vmactions/netbsd-vm@v1
         with:
           usesh: true
-          prepare: pkgin -y install cmake gmake gmp git curl xz mozilla-rootcerts && mozilla-rootcerts install
+          prepare: /usr/sbin/pkg_add cmake gmake gmp git curl xz
           run: |
             export CMAKE_PREFIX_PATH=/usr/pkg
             gmake dep
