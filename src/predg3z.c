@@ -933,7 +933,7 @@ static void _cs2_calc_eigenspace_from_matrix(struct cs2_predgvec4z_s *w1, struct
     {
         if (k == idx)
             continue;
-        if (k > 0 && cs2_predgnum3z_is_zero(ctx, &e0[k]) && cs2_predgnum3z_is_zero(ctx, &e0[0]))
+        if (cs2_predgnum3z_cmp(ctx, &e0[k], &e0[idx]) == 0)
             continue;
         int dup = 0;
         for (int prev = 0; prev < k; ++prev)
@@ -1102,7 +1102,22 @@ static void _cs2_calc_ellipsoidal_aligned_eigenvectors_z(struct cs2_predgvec4z_s
 
     for (int i = 0; i < 4; ++i)
     {
-        if (_cs2_predgvec4z_is_zero(ctx, &ev[i]))
+        if (!_cs2_predgvec4z_is_zero(ctx, &ev[i]))
+            continue;
+
+        int partner = -1;
+        for (int j = i + 1; j < 4; ++j)
+        {
+            if (cs2_predgnum3z_cmp(ctx, &e0[j], &e0[i]) == 0 && _cs2_predgvec4z_is_zero(ctx, &ev[j]))
+            {
+                partner = j;
+                break;
+            }
+        }
+
+        if (partner >= 0)
+            _cs2_calc_eigenspace_from_matrix(&ev[i], &ev[partner], ctx, Q0, e0, i, 1);
+        else
             _cs2_calc_eigenspace_from_matrix(&ev[i], 0, ctx, Q0, e0, i, 0);
     }
 
@@ -1343,7 +1358,22 @@ void cs2_predg3z_param(struct cs2_predgparam3z_s *pgp, const struct cs2_predg3z_
 
                 for (int i = 0; i < 4; ++i)
                 {
-                    if (_cs2_predgvec4z_is_zero(&pgp->ctx, &pgp->ev[i]))
+                    if (!_cs2_predgvec4z_is_zero(&pgp->ctx, &pgp->ev[i]))
+                        continue;
+
+                    int partner = -1;
+                    for (int j = i + 1; j < 4; ++j)
+                    {
+                        if (cs2_predgnum3z_cmp(&pgp->ctx, &e0[j], &e0[i]) == 0 && _cs2_predgvec4z_is_zero(&pgp->ctx, &pgp->ev[j]))
+                        {
+                            partner = j;
+                            break;
+                        }
+                    }
+
+                    if (partner >= 0)
+                        _cs2_calc_eigenspace_from_matrix(&pgp->ev[i], &pgp->ev[partner], &pgp->ctx, Q0, e0, i, 1);
+                    else
                         _cs2_calc_eigenspace_from_matrix(&pgp->ev[i], 0, &pgp->ctx, Q0, e0, i, 0);
                 }
 
