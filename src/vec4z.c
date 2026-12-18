@@ -120,70 +120,110 @@ static void _cs2_mpz_mad2(mpz_ptr out, mpz_srcptr a, mpz_srcptr sa, mpz_srcptr b
 
 void cs2_vec4z_mad2(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_srcptr sa, const struct cs2_vec4z_s *vb, mpz_srcptr sb)
 {
-    mpz_t r, t;
+    mpz_t rx, ry, rz, rw, r, t;
+    mpz_init(rx);
+    mpz_init(ry);
+    mpz_init(rz);
+    mpz_init(rw);
     mpz_init(r);
     mpz_init(t);
-    _cs2_mpz_mad2(v->x, va->x, sa, vb->x, sb, r, t);
-    _cs2_mpz_mad2(v->y, va->y, sa, vb->y, sb, r, t);
-    _cs2_mpz_mad2(v->z, va->z, sa, vb->z, sb, r, t);
-    _cs2_mpz_mad2(v->w, va->w, sa, vb->w, sb, r, t);
+    _cs2_mpz_mad2(rx, va->x, sa, vb->x, sb, r, t);
+    _cs2_mpz_mad2(ry, va->y, sa, vb->y, sb, r, t);
+    _cs2_mpz_mad2(rz, va->z, sa, vb->z, sb, r, t);
+    _cs2_mpz_mad2(rw, va->w, sa, vb->w, sb, r, t);
+    mpz_set(v->x, rx);
+    mpz_set(v->y, ry);
+    mpz_set(v->z, rz);
+    mpz_set(v->w, rw);
+    mpz_clear(rx);
+    mpz_clear(ry);
+    mpz_clear(rz);
+    mpz_clear(rw);
     mpz_clear(r);
     mpz_clear(t);
 }
 
 void cs2_vec4z_mad3(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_srcptr sa, const struct cs2_vec4z_s *vb, mpz_srcptr sb, const struct cs2_vec4z_s *vc, mpz_srcptr sc)
 {
-    mpz_t r, t;
+    mpz_t rx, ry, rz, rw, r, t;
+    mpz_init(rx);
+    mpz_init(ry);
+    mpz_init(rz);
+    mpz_init(rw);
     mpz_init(r);
     mpz_init(t);
     _cs2_mpz_mad2(r, va->x, sa, vb->x, sb, r, t);
     mpz_mul(t, vc->x, sc);
-    mpz_add(v->x, r, t);
+    mpz_add(rx, r, t);
     _cs2_mpz_mad2(r, va->y, sa, vb->y, sb, r, t);
     mpz_mul(t, vc->y, sc);
-    mpz_add(v->y, r, t);
+    mpz_add(ry, r, t);
     _cs2_mpz_mad2(r, va->z, sa, vb->z, sb, r, t);
     mpz_mul(t, vc->z, sc);
-    mpz_add(v->z, r, t);
+    mpz_add(rz, r, t);
     _cs2_mpz_mad2(r, va->w, sa, vb->w, sb, r, t);
     mpz_mul(t, vc->w, sc);
-    mpz_add(v->w, r, t);
+    mpz_add(rw, r, t);
+    mpz_set(v->x, rx);
+    mpz_set(v->y, ry);
+    mpz_set(v->z, rz);
+    mpz_set(v->w, rw);
+    mpz_clear(rx);
+    mpz_clear(ry);
+    mpz_clear(rz);
+    mpz_clear(rw);
     mpz_clear(r);
     mpz_clear(t);
 }
 
 void cs2_vec4z_mad4(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_srcptr sa, const struct cs2_vec4z_s *vb, mpz_srcptr sb, const struct cs2_vec4z_s *vc, mpz_srcptr sc, const struct cs2_vec4z_s *vd, mpz_srcptr sd)
 {
-    mpz_t r, t;
+    mpz_t rx, ry, rz, rw, r, t;
+    mpz_init(rx);
+    mpz_init(ry);
+    mpz_init(rz);
+    mpz_init(rw);
     mpz_init(r);
     mpz_init(t);
     _cs2_mpz_mad2(r, va->x, sa, vb->x, sb, r, t);
     mpz_mul(t, vc->x, sc);
     mpz_add(r, r, t);
     mpz_mul(t, vd->x, sd);
-    mpz_add(v->x, r, t);
+    mpz_add(rx, r, t);
     _cs2_mpz_mad2(r, va->y, sa, vb->y, sb, r, t);
     mpz_mul(t, vc->y, sc);
     mpz_add(r, r, t);
     mpz_mul(t, vd->y, sd);
-    mpz_add(v->y, r, t);
+    mpz_add(ry, r, t);
     _cs2_mpz_mad2(r, va->z, sa, vb->z, sb, r, t);
     mpz_mul(t, vc->z, sc);
     mpz_add(r, r, t);
     mpz_mul(t, vd->z, sd);
-    mpz_add(v->z, r, t);
+    mpz_add(rz, r, t);
     _cs2_mpz_mad2(r, va->w, sa, vb->w, sb, r, t);
     mpz_mul(t, vc->w, sc);
     mpz_add(r, r, t);
     mpz_mul(t, vd->w, sd);
-    mpz_add(v->w, r, t);
+    mpz_add(rw, r, t);
+    mpz_set(v->x, rx);
+    mpz_set(v->y, ry);
+    mpz_set(v->z, rz);
+    mpz_set(v->w, rw);
+    mpz_clear(rx);
+    mpz_clear(ry);
+    mpz_clear(rz);
+    mpz_clear(rw);
     mpz_clear(r);
     mpz_clear(t);
 }
 
 void cs2_vec4z_mad5(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_srcptr sa, const struct cs2_vec4z_s *vb, mpz_srcptr sb, const struct cs2_vec4z_s *vc, mpz_srcptr sc, const struct cs2_vec4z_s *vd, mpz_srcptr sd, const struct cs2_vec4z_s *ve, mpz_srcptr se)
 {
-    mpz_t r, t;
+    mpz_t rx, ry, rz, rw, r, t;
+    mpz_init(rx);
+    mpz_init(ry);
+    mpz_init(rz);
+    mpz_init(rw);
     mpz_init(r);
     mpz_init(t);
     _cs2_mpz_mad2(r, va->x, sa, vb->x, sb, r, t);
@@ -192,28 +232,36 @@ void cs2_vec4z_mad5(struct cs2_vec4z_s *v, const struct cs2_vec4z_s *va, mpz_src
     mpz_mul(t, vd->x, sd);
     mpz_add(r, r, t);
     mpz_mul(t, ve->x, se);
-    mpz_add(v->x, r, t);
+    mpz_add(rx, r, t);
     _cs2_mpz_mad2(r, va->y, sa, vb->y, sb, r, t);
     mpz_mul(t, vc->y, sc);
     mpz_add(r, r, t);
     mpz_mul(t, vd->y, sd);
     mpz_add(r, r, t);
     mpz_mul(t, ve->y, se);
-    mpz_add(v->y, r, t);
+    mpz_add(ry, r, t);
     _cs2_mpz_mad2(r, va->z, sa, vb->z, sb, r, t);
     mpz_mul(t, vc->z, sc);
     mpz_add(r, r, t);
     mpz_mul(t, vd->z, sd);
     mpz_add(r, r, t);
     mpz_mul(t, ve->z, se);
-    mpz_add(v->z, r, t);
+    mpz_add(rz, r, t);
     _cs2_mpz_mad2(r, va->w, sa, vb->w, sb, r, t);
     mpz_mul(t, vc->w, sc);
     mpz_add(r, r, t);
     mpz_mul(t, vd->w, sd);
     mpz_add(r, r, t);
     mpz_mul(t, ve->w, se);
-    mpz_add(v->w, r, t);
+    mpz_add(rw, r, t);
+    mpz_set(v->x, rx);
+    mpz_set(v->y, ry);
+    mpz_set(v->z, rz);
+    mpz_set(v->w, rw);
+    mpz_clear(rx);
+    mpz_clear(ry);
+    mpz_clear(rz);
+    mpz_clear(rw);
     mpz_clear(r);
     mpz_clear(t);
 }
@@ -241,9 +289,12 @@ void cs2_vec4z_sqlen(mpz_ptr s, const struct cs2_vec4z_s *v)
 
 void cs2_vec4z_tr(mpz_ptr s, const struct cs2_vec4z_s *v)
 {
-    mpz_add(s, v->x, v->y);
-    mpz_add(s, s, v->z);
-    mpz_add(s, s, v->w);
+    mpz_t r;
+    mpz_init(r);
+    mpz_add(r, v->x, v->y);
+    mpz_add(r, r, v->z);
+    mpz_add(s, r, v->w);
+    mpz_clear(r);
 }
 
 void cs2_vec4z_from_pin3z(struct cs2_vec4z_s *v, const struct cs2_pin3z_s *p)
