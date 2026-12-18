@@ -29,7 +29,6 @@ set(QHULL_STATIC_LIB "${QHULL_BASE_DIR}/lib/libqhullstatic_r.a")
 set(CS2_INCLUDE_DIR
     "${CS2_DIR}/inc"
     ${GMP_INCLUDE_DIR}
-    "${QHULL_BASE_DIR}/include"
 )
 
 # cs2: library directory
