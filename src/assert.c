@@ -26,6 +26,7 @@
 #include "cs2/arch.h"
 #include "cs2/color.h"
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -36,6 +37,9 @@
 #if defined(CS2_ARCH_LINUX) && defined(__GLIBC__)
 #include <link.h>
 #endif /* defined(CS2_ARCH_LINUX) && defined(__GLIBC__) */
+#elif defined(_WIN32)
+#include <windows.h>
+#include <dbghelp.h>
 #endif /* defined(CS2_ARCH_UNIX) && defined(CS2_HAVE_EXECINFO_H) */
 
 static const char *_cs2_color_default = CS2_COLOR_DEFAULT;
@@ -109,6 +113,71 @@ void dump_stacktrace(int omit) {
     }
 
     free(symbols);
+}
+
+#elif defined(_WIN32)
+
+static void dump_stacktrace(int omit)
+{
+    void *frames[62];
+    HANDLE process = GetCurrentProcess();
+    USHORT count;
+    USHORT i;
+    DWORD sym_disp_size = sizeof(SYMBOL_INFO) + MAX_SYM_NAME * sizeof(char);
+    SYMBOL_INFO *symbol;
+    IMAGEHLP_LINE64 line;
+    BOOL syms_ready;
+
+    if (omit < 0)
+        omit = 0;
+
+    count = CaptureStackBackTrace((DWORD)omit + 1, (DWORD)(sizeof(frames) / sizeof(frames[0])), frames, NULL);
+
+    SymSetOptions(SYMOPT_LOAD_LINES | SYMOPT_UNDNAME);
+    syms_ready = SymInitialize(process, NULL, TRUE);
+
+    symbol = (SYMBOL_INFO *)calloc(1, sym_disp_size);
+    if (symbol)
+    {
+        symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
+        symbol->MaxNameLen = MAX_SYM_NAME;
+    }
+
+    line.SizeOfStruct = sizeof(IMAGEHLP_LINE64);
+
+    fprintf(stderr, "%sstacktrace%s:\n", _cs2_color_lib, _cs2_color_default);
+
+    for (i = 0; i < count; ++i)
+    {
+        DWORD64 addr = (DWORD64)(uintptr_t)frames[i];
+        DWORD64 sym_disp = 0;
+        DWORD line_disp = 0;
+
+        if (syms_ready && symbol && SymFromAddr(process, addr, &sym_disp, symbol))
+        {
+            fprintf(stderr, "[%u] %s+0x%llx [0x%llx]",
+                    (unsigned)i + (unsigned)omit,
+                    symbol->Name,
+                    (unsigned long long)sym_disp,
+                    (unsigned long long)addr);
+
+            if (SymGetLineFromAddr64(process, addr, &line_disp, &line))
+                fprintf(stderr, " @ %s:%lu", line.FileName, (unsigned long)line.LineNumber);
+        }
+        else
+        {
+            fprintf(stderr, "[%u] [0x%llx]",
+                    (unsigned)i + (unsigned)omit,
+                    (unsigned long long)addr);
+        }
+
+        fputc('\n', stderr);
+    }
+
+    free(symbol);
+
+    if (syms_ready)
+        SymCleanup(process);
 }
 
 #else /* defined(CS2_ARCH_UNIX) && defined(CS2_HAVE_EXECINFO_H) */
