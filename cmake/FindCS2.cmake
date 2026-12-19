@@ -50,6 +50,10 @@ if(CMAKE_SYSTEM_NAME MATCHES "^(FreeBSD|OpenBSD|NetBSD|DragonFly)$")
     # link: backtrace, backtrace_symbols
     list(APPEND _cs2_sys_libs execinfo)
 endif()
+if(WIN32)
+    # link: CaptureStackBackTrace / SymFromAddr / SymGetLineFromAddr64
+    list(APPEND _cs2_sys_libs dbghelp)
+endif()
 
 # cs2: shared & static variable lists
 set(CS2_LIBRARIES

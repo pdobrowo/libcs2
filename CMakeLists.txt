@@ -220,6 +220,11 @@ foreach(_target IN ITEMS cs2 cs2_s)
         # link: backtrace, backtrace_symbols
         target_link_libraries(${_target} PUBLIC execinfo)
     endif()
+
+    if(WIN32)
+        # link: CaptureStackBackTrace / SymFromAddr / SymGetLineFromAddr64
+        target_link_libraries(${_target} PUBLIC dbghelp)
+    endif()
 endforeach()
 
 message(STATUS "CS2 system: ${CMAKE_SYSTEM_NAME}")
