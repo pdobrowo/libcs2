@@ -153,14 +153,18 @@ jobs:
   openindiana:
     name: OpenIndiana
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Build and test in OpenIndiana VM
         uses: vmactions/openindiana-vm@v1
         with:
           usesh: true
-          prepare: pkg install --accept build-essential cmake gnu-make library/gmp git curl xz
+          prepare: |
+            if ! command -v gcc >/dev/null 2>&1; then
+              pkg install --accept developer/gcc-14
+            fi
+            pkg install --accept cmake gnu-make library/gmp git curl xz
           run: |
             gmake dep
             ./scripts/make_release.sh
