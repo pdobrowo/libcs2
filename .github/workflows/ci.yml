@@ -107,6 +107,7 @@ jobs:
         uses: vmactions/freebsd-vm@v1
         with:
           usesh: true
+          cache-after-prepare: true
           prepare: pkg install -y cmake gmake gmp git curl
           run: |
             gmake dep
@@ -122,6 +123,7 @@ jobs:
         uses: vmactions/openbsd-vm@v1
         with:
           usesh: true
+          cache-after-prepare: true
           prepare: pkg_add -I cmake gmake gmp git curl
           run: |
             gmake dep
@@ -138,6 +140,7 @@ jobs:
         uses: vmactions/netbsd-vm@v1
         with:
           usesh: true
+          cache-after-prepare: true
           prepare: |
             rel=$(uname -r | cut -d_ -f1)
             export PKG_PATH="http://ftp.NetBSD.org/pub/pkgsrc/packages/NetBSD/$(uname -p)/${rel}/All"
@@ -160,6 +163,7 @@ jobs:
         uses: vmactions/openindiana-vm@v1
         with:
           usesh: true
+          cache-after-prepare: true
           prepare: |
             if ! command -v gcc >/dev/null 2>&1; then
               pkg install --accept developer/gcc-14
@@ -180,6 +184,7 @@ jobs:
         uses: vmactions/solaris-vm@v1
         with:
           usesh: true
+          cache-after-prepare: true
           release: "11.4-gcc"
           prepare: pkgutil -y -i cmake gmake libgmp_dev git curl xz
           run: |
@@ -197,6 +202,7 @@ jobs:
         uses: vmactions/dragonflybsd-vm@v1
         with:
           usesh: true
+          cache-after-prepare: true
           prepare: pkg install -y cmake gmake gmp git curl
           run: |
             gmake dep
