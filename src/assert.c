@@ -117,9 +117,12 @@ void dump_stacktrace(int omit) {
 
 #elif defined(_WIN32)
 
+/* Windows XP / Server 2003 requires FramesToSkip + FramesToCapture < 63. */
+#define CS2_WIN32_MAX_STACK_FRAMES 62
+
 static void dump_stacktrace(int omit)
 {
-    void *frames[62];
+    void *frames[CS2_WIN32_MAX_STACK_FRAMES];
     HANDLE process = GetCurrentProcess();
     USHORT count;
     USHORT i;
@@ -133,7 +136,7 @@ static void dump_stacktrace(int omit)
 
     {
         DWORD skip = (DWORD)omit + 1;
-        DWORD max_frames = (skip < 62) ? (62 - skip) : 0;
+        DWORD max_frames = (skip < CS2_WIN32_MAX_STACK_FRAMES) ? (CS2_WIN32_MAX_STACK_FRAMES - skip) : 0;
         count = max_frames ? CaptureStackBackTrace(skip, max_frames, frames, NULL) : 0;
     }
 
