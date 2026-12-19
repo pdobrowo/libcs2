@@ -22,6 +22,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake libgmp-dev curl xz-utils
+      - name: Cache deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            deps/cmocka/include
+            deps/cmocka/lib
+            deps/qhull/include
+            deps/qhull/lib
+          key: deps-${{ runner.os }}-${{ matrix.cc }}-${{ hashFiles('deps/cmocka/build.sh', 'deps/qhull/build.sh') }}
       - name: Build deps
         env:
           CC: ${{ matrix.cc }}
@@ -43,6 +52,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install dependencies
         run: apk add --no-cache build-base cmake gmp-dev curl xz tar git
+      - name: Cache deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            deps/cmocka/include
+            deps/cmocka/lib
+            deps/qhull/include
+            deps/qhull/lib
+          key: deps-linux-musl-${{ hashFiles('deps/cmocka/build.sh', 'deps/qhull/build.sh') }}
       - name: Build deps
         run: make dep
       - name: Configure and build
@@ -57,6 +75,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install dependencies
         run: brew install gmp cmake
+      - name: Cache deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            deps/cmocka/include
+            deps/cmocka/lib
+            deps/qhull/include
+            deps/qhull/lib
+          key: deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('deps/cmocka/build.sh', 'deps/qhull/build.sh') }}
       - name: Build deps
         run: make dep
       - name: Configure and build
@@ -79,6 +106,7 @@ jobs:
         with:
           msystem: UCRT64
           update: false
+          cache: true
           install: >-
             git
             curl
@@ -88,6 +116,15 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-gmp
+      - name: Cache deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            deps/cmocka/include
+            deps/cmocka/lib
+            deps/qhull/include
+            deps/qhull/lib
+          key: deps-${{ runner.os }}-msys2-ucrt64-${{ hashFiles('deps/cmocka/build.sh', 'deps/qhull/build.sh') }}
       - name: Build deps
         run: make dep
       - name: Configure and build
