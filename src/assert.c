@@ -131,7 +131,11 @@ static void dump_stacktrace(int omit)
     if (omit < 0)
         omit = 0;
 
-    count = CaptureStackBackTrace((DWORD)omit + 1, (DWORD)(sizeof(frames) / sizeof(frames[0])), frames, NULL);
+    {
+        DWORD skip = (DWORD)omit + 1;
+        DWORD max_frames = (skip < 62) ? (62 - skip) : 0;
+        count = max_frames ? CaptureStackBackTrace(skip, max_frames, frames, NULL) : 0;
+    }
 
     SymSetOptions(SYMOPT_LOAD_LINES | SYMOPT_UNDNAME);
     syms_ready = SymInitialize(process, NULL, TRUE);
